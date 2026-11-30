@@ -4226,10 +4226,22 @@
       "read_only_hint": false,
       "title": "Create site from skeleton"
     },
-    "description": "Create a site pre-populated from an installed skeleton (a site template).\n\nSkeletons are HAXcms's ready-made journeys — grouped by `category` they cover Course,\nWebsite, Portfolio and more; browse them with list_skeletons and inspect one with\nget_skeleton. The skeleton's own theme, description, license and pages WIN over the\narguments here. `name` follows the same machine-name rules as create_site and defaults\nto the skeleton's machine name. Returns the created site's record.",
+    "description": "Create a site pre-populated from an installed skeleton (a site template).\n\nSkeletons are HAXcms's ready-made journeys — grouped by `category` they cover Course,\nWebsite, Portfolio and more; browse them with list_skeletons and inspect one with\nget_skeleton. The skeleton's own theme, description, license and pages WIN over the\narguments here. `name` follows the same machine-name rules as create_site and defaults\nto the skeleton's machine name. A skeleton offered as a Kit may ask questions (its\n`choices`, shown by get_skeleton); answer them in `choices`, keyed by choice id: text and\nselect take a string, boolean takes true or false, pages takes a list of the choice's\npage ids, theme takes a theme machine name. Unanswered questions take their default; a\nwrong answer or a missing required one fails with INVALID_ARGUMENT before anything is\nwritten. Returns the created site's record.",
     "parameters": {
       "additionalProperties": false,
       "properties": {
+        "choices": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "description": {
           "default": "",
           "type": "string"
@@ -4797,7 +4809,7 @@
       "read_only_hint": true,
       "title": "Get skeleton"
     },
-    "description": "Get one skeleton's full detail.\n\nReturns `meta` (title, description, category, tags), `site` (default name/description/\ntheme) and `build` (the page outline it creates). Use it to show what a journey contains\nbefore create_site_from_skeleton. Fails with NOT_FOUND for an unknown machine name.",
+    "description": "Get one skeleton's full detail.\n\nReturns `meta` (title, description, category, tags), `site` (default name/description/\ntheme), `build` (the page outline it creates) and `choices` (the questions the skeleton\nasks before a site is made from it; empty when it asks none). Use it to show what a\njourney contains before create_site_from_skeleton. Fails with NOT_FOUND for an unknown\nmachine name.",
     "parameters": {
       "additionalProperties": false,
       "properties": {

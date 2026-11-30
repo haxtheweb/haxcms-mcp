@@ -94,3 +94,23 @@ def test_home_item_id_is_random_by_default() -> None:
 )
 def test_home_item_slugifies_the_title(title: str, slug: str) -> None:
     assert build_home_item(title, "<p></p>")["slug"] == slug
+
+
+def test_skeleton_payload_carries_kit_answers() -> None:
+    # haxtheweb/issues#3434: a Kit's answers ride along with the skeleton name
+    payload = build_create_payload(
+        "demo",
+        skeleton="team-kit",
+        choices={"team": "Biology", "pages": ["news"], "labs": True},
+    )
+    build = payload["build"]
+    assert build["skeletonMachineName"] == "team-kit"
+    assert build["choices"] == {"team": "Biology", "pages": ["news"], "labs": True}
+    assert "items" not in build
+
+
+def test_choices_only_go_with_a_skeleton() -> None:
+    payload = build_create_payload("demo", skeleton="team-kit")
+    assert "choices" not in payload["build"]
+    blank = build_create_payload("demo", first_page_title="Home", choices={"team": "x"})
+    assert "choices" not in blank["build"]

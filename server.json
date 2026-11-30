@@ -8,13 +8,13 @@
     "url": "https://github.com/haxtheweb/haxcms-mcp",
     "source": "github"
   },
-  "version": "0.1.0",
+  "version": "26.11.0",
   "packages": [
     {
       "registryType": "pypi",
       "registryBaseUrl": "https://pypi.org",
       "identifier": "haxcms-mcp",
-      "version": "0.1.0",
+      "version": "26.11.0",
       "runtimeHint": "uvx",
       "transport": {
         "type": "stdio"

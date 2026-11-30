@@ -51,7 +51,11 @@ def test_defaults(monkeypatch: pytest.MonkeyPatch) -> None:
     assert settings.log_level == "INFO"
     assert settings.catalog_live_ttl_s == 600
     assert settings.test_haxcms_dir is None
-    assert settings.test_haxcms_version == "26.8.1"
+    # the npm release the live suite falls back to: the one the vendored specs come from
+    vendored = (Path(__file__).resolve().parents[2] / "specs" / "VERSION").read_text(
+        encoding="utf-8"
+    )
+    assert settings.test_haxcms_version == vendored.split()[0]
     assert settings.test_keep_runtime is False
 
 

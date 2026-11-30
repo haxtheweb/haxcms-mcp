@@ -80,6 +80,7 @@ def build_create_payload(
     theme: str = DEFAULT_THEME,
     license: str = DEFAULT_LICENSE,
     skeleton: str | None = None,
+    choices: dict[str, Any] | None = None,
     first_page_title: str | None = None,
     first_page_content: str | None = None,
     home_id: str | None = None,
@@ -90,7 +91,9 @@ def build_create_payload(
     first page (the default-starter skeleton's), the same one the dashboard and the CLI get.
     Blank site with a first page title or content: ``build.items`` holds one home item.
     Skeleton site: ``build.skeletonMachineName`` and NO items — the skeleton's
-    theme/description/license/pages win over the request.
+    theme/description/license/pages win over the request. ``choices`` (a Kit's answers, keyed
+    by the skeleton's choice ids) go in ``build.choices``; HAXcms fills them into the skeleton
+    (haxtheweb/issues#3434).
     """
     site: dict[str, Any] = {
         "name": name,
@@ -104,6 +107,8 @@ def build_create_payload(
     build: dict[str, Any] = {"type": "skeleton", "structure": "from-skeleton"}
     if skeleton is not None:
         build["skeletonMachineName"] = skeleton
+        if choices is not None:
+            build["choices"] = dict(choices)
     else:
         build["items"] = [
             build_home_item(
@@ -173,6 +178,7 @@ async def create_site(
     theme: str = DEFAULT_THEME,
     license: str | None = None,
     skeleton: str | None = None,
+    choices: dict[str, Any] | None = None,
     first_page_title: str | None = None,
     first_page_content: str | None = None,
 ) -> SiteDetail:
@@ -202,6 +208,7 @@ async def create_site(
         theme=theme,
         license=license or DEFAULT_LICENSE,
         skeleton=skeleton,
+        choices=choices,
         first_page_title=first_page_title,
         first_page_content=first_page_content,
     )
@@ -231,11 +238,14 @@ async def create_site_from_skeleton(
     *,
     title: str | None = None,
     description: str = "",
+    choices: dict[str, Any] | None = None,
 ) -> SiteDetail:
     """Create a site pre-populated from an installed skeleton (API-REF §9).
 
     `name` defaults to the skeleton machine name; the skeleton's theme/description/license/pages
-    win over anything requested (verified Phase 2: online-course yields 5 pages).
+    win over anything requested (verified Phase 2: online-course yields 5 pages). `choices`
+    answers the skeleton's questions (a Kit's `choices`); HAXcms refuses a wrong or missing
+    required answer with INVALID_ARGUMENT before anything is written.
     """
     skeleton_name = (skeleton or "").strip()
     if not skeleton_name:
@@ -250,6 +260,7 @@ async def create_site_from_skeleton(
         title=title,
         description=description,
         skeleton=skeleton_name,
+        choices=choices,
     )
 
 

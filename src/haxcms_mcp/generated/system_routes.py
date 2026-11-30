@@ -776,6 +776,16 @@ def md_to_html() -> Route:
     )
 
 
+def website_metadata() -> Route:
+    """POST /system/api/v1/actions/website-metadata - Read a web page's title and metadata"""
+    return Route(
+        "websiteMetadata",
+        "POST",
+        "/system/api/v1/actions/website-metadata",
+        "bearer+user",
+    )
+
+
 def html_to_md() -> Route:
     """POST /system/api/v1/actions/html-to-md - Convert an HTML string to Markdown"""
     return Route(
@@ -1111,6 +1121,7 @@ OPERATIONS: dict[str, tuple[str, str, str]] = {
     "odpToHtml": ("POST", "/system/api/v1/actions/odp-to-html", "bearer+user"),
     "htmlToDocx": ("POST", "/system/api/v1/actions/html-to-docx", "bearer+user"),
     "mdToHtml": ("POST", "/system/api/v1/actions/md-to-html", "bearer+user"),
+    "websiteMetadata": ("POST", "/system/api/v1/actions/website-metadata", "bearer+user"),
     "htmlToMd": ("POST", "/system/api/v1/actions/html-to-md", "bearer+user"),
     "prettyHtml": ("POST", "/system/api/v1/actions/pretty-html", "bearer+user"),
     "jsonToYaml": ("POST", "/system/api/v1/actions/json-to-yaml", "bearer+user"),

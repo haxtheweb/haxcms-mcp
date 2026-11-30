@@ -9,6 +9,7 @@ creates `<name>-1`), and the theme/skeleton reads.
 from __future__ import annotations
 
 import contextlib
+import json
 import secrets
 
 import pytest
@@ -142,6 +143,73 @@ async def test_create_from_skeleton_builds_the_journey_pages(
         assert detail.description == skeleton.site["description"]
         titles = public_titles(haxcms.base_url, name)
         assert set(outline) <= set(titles), (outline, titles)
+    finally:
+        with contextlib.suppress(HaxcmsMcpError):
+            await sites_service.archive_site(client, name)
+
+
+KIT = {
+    "meta": {"name": "mcp-kit", "machineName": "mcp-kit", "type": "skeleton"},
+    "site": {"name": "mcp-kit", "theme": "clean-one", "description": "Home of {{choices.team}}"},
+    "build": {
+        "type": "skeleton",
+        "structure": "from-skeleton",
+        "items": [
+            {
+                "id": "home",
+                "title": "{{choices.team}}",
+                "slug": "home",
+                "order": 0,
+                "parent": None,
+                "indent": 0,
+                "content": "<p>Welcome to {{choices.team}}</p>",
+                "metadata": {"published": True},
+            },
+            {
+                "id": "news",
+                "title": "News",
+                "slug": "news",
+                "order": 1,
+                "parent": None,
+                "indent": 0,
+                "content": "<p>News</p>",
+                "metadata": {"published": True},
+            },
+        ],
+        "files": [],
+    },
+    "choices": [
+        {"id": "team", "label": "Team", "type": "text", "required": True},
+        {
+            "id": "pages",
+            "label": "Pages",
+            "type": "pages",
+            "options": [{"value": "news", "label": "News"}],
+            "default": ["news"],
+        },
+    ],
+}
+
+
+async def test_kit_answers_fill_the_skeleton(client: HaxcmsClient, haxcms: HaxcmsRuntime) -> None:
+    # haxtheweb/issues#3434: needs a haxcms-nodejs that reads build.choices
+    assert haxcms.runtime_root is not None
+    skeletons = haxcms.runtime_root / "_config" / "user" / "skeletons"
+    skeletons.mkdir(parents=True, exist_ok=True)
+    (skeletons / "mcp-kit.json").write_text(json.dumps(KIT), encoding="utf-8")
+    detail = await sites_service.get_skeleton(client, "mcp-kit")
+    assert [c["id"] for c in detail.choices] == ["team", "pages"]
+    name = f"p2-kit-{SUFFIX}"
+    try:
+        with pytest.raises(HaxcmsMcpError) as missing:
+            await sites_service.create_site_from_skeleton(client, "mcp-kit", name)
+        assert missing.value.code is ErrorCode.INVALID_ARGUMENT
+        created = await sites_service.create_site_from_skeleton(
+            client, "mcp-kit", name, choices={"team": "Biology", "pages": []}
+        )
+        manifest = haxcms.read_site_json(created.name)
+        assert manifest["description"].strip() == "Home of Biology"
+        assert [item["title"] for item in manifest["items"]] == ["Biology"]
     finally:
         with contextlib.suppress(HaxcmsMcpError):
             await sites_service.archive_site(client, name)

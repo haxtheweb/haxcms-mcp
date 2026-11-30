@@ -84,6 +84,7 @@ def register_sites_tools(mcp: FastMCP, settings: Settings, client: HaxcmsClient)
         name: str | None = None,
         title: str | None = None,
         description: str = "",
+        choices: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         """Create a site pre-populated from an installed skeleton (a site template).
 
@@ -91,10 +92,15 @@ def register_sites_tools(mcp: FastMCP, settings: Settings, client: HaxcmsClient)
         Website, Portfolio and more; browse them with list_skeletons and inspect one with
         get_skeleton. The skeleton's own theme, description, license and pages WIN over the
         arguments here. `name` follows the same machine-name rules as create_site and defaults
-        to the skeleton's machine name. Returns the created site's record.
+        to the skeleton's machine name. A skeleton offered as a Kit may ask questions (its
+        `choices`, shown by get_skeleton); answer them in `choices`, keyed by choice id: text and
+        select take a string, boolean takes true or false, pages takes a list of the choice's
+        page ids, theme takes a theme machine name. Unanswered questions take their default; a
+        wrong answer or a missing required one fails with INVALID_ARGUMENT before anything is
+        written. Returns the created site's record.
         """
         detail = await sites_service.create_site_from_skeleton(
-            client, skeleton, name, title=title, description=description
+            client, skeleton, name, title=title, description=description, choices=choices
         )
         return dump_model(detail)
 
@@ -114,8 +120,10 @@ def register_sites_tools(mcp: FastMCP, settings: Settings, client: HaxcmsClient)
         """Get one skeleton's full detail.
 
         Returns `meta` (title, description, category, tags), `site` (default name/description/
-        theme) and `build` (the page outline it creates). Use it to show what a journey contains
-        before create_site_from_skeleton. Fails with NOT_FOUND for an unknown machine name.
+        theme), `build` (the page outline it creates) and `choices` (the questions the skeleton
+        asks before a site is made from it; empty when it asks none). Use it to show what a
+        journey contains before create_site_from_skeleton. Fails with NOT_FOUND for an unknown
+        machine name.
         """
         record = await sites_service.get_skeleton(client, skeleton)
         return dump_model(record)

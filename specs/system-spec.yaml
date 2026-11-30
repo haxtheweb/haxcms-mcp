@@ -1790,6 +1790,12 @@ paths:
                   type: string
                   format: binary
                   description: Word document (.docx or .doc) to convert
+                siteName:
+                  type: string
+                  description: Optional. With itemId, names the page the document goes into; images in it are then saved as files of this site, named after the page, and the HTML points at them. Without both (or when they do not resolve to a page) images stay inline data URIs.
+                itemId:
+                  type: string
+                  description: Optional. The id of the page (in siteName) the document goes into.
       responses:
         "200":
           description: Converted HTML content
@@ -2298,6 +2304,46 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "403":
           $ref: "#/components/responses/Forbidden"
+  /system/api/v1/actions/website-metadata:
+    post:
+      tags:
+        - actions
+      operationId: websiteMetadata
+      summary: Read a web page's title and metadata
+      description: >-
+        Fetches the page at `q` (http or https, public addresses only) and
+        returns its title, meta tags keyed by name or property, any JSON-LD
+        block as `ld+json`, and the `url` asked for. Used for link previews
+        and inserting a link by URL in the editor. A page that cannot be
+        reached answers with just the `url`.
+      security:
+        - bearerAuth: []
+          userTokenHeader: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - q
+              properties:
+                q:
+                  type: string
+                  description: URL of the page to read
+      responses:
+        "200":
+          description: The page's metadata
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiEnvelope"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
   /system/api/v1/actions/html-to-md:
     post:
       tags:
@@ -2593,12 +2639,31 @@ paths:
         - actions
       operationId: haxcmsToSite
       summary: Import a HAXcms site as a new site
+      description: >
+        Reads a published HAXcms site from its address (repoUrl), or an
+        uploaded HAXcms site zip (what Download site gives: site.json with
+        pages/ and files/, at the top of the zip or one folder down). Zip
+        import is off unless the operator turns it on (config
+        security.siteZipImport or HAXCMS_SITE_ZIP_IMPORT=true; 403 with
+        data.reason DISABLED otherwise), because the zip can carry the site's
+        own JavaScript. site.json must be a HAXcms site outline or the zip is
+        refused (400, data.reason INVALID_SITE). A zip import also returns
+        site.title, site.description and site.theme, and the site's custom
+        build in siteFiles as a staged file.
       security:
         - bearerAuth: []
           userTokenHeader: []
       requestBody:
         required: true
         content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Uploaded HAXcms site zip
           application/json:
             schema:
               type: object
@@ -3561,7 +3626,7 @@ components:
               description: Human-readable description shown in the site listing.
             theme:
               type: string
-              description: Theme element machine name (e.g. clean-one, learn-two-theme).
+              description: "Theme element machine name (e.g. clean-one, learn-two-theme). A theme the registry does not have answers 400, unless build.siteFiles carries the site's custom build (custom/build/custom.es6.js) and the theme is a valid custom element name: then it is the site's own theme, stored as { element, path: ./custom/build/custom.es6.js, name } like `hax site --theme`, and kept only if that build is written (otherwise the site gets the default theme)."
             license:
               type: string
               description: Optional license code from the HAXcms license list (Creative Commons, public domain and software licenses). The list is licenses.json, shared by both backends and the client; an unrecognized value is ignored.
@@ -3591,10 +3656,14 @@ components:
             skeletonMachineName:
               type: string
               description: Machine name of a trusted skeleton to build from (structure=from-skeleton).
+            choices:
+              type: object
+              additionalProperties: true
+              description: "Kit answers for a from-skeleton build, keyed by the skeleton's choice ids (the skeleton's `choices`, json-outline-schema skeleton.schema.json). text and select take a string, boolean takes true or false, pages takes a list of the choice's page ids, theme takes a theme tag. A missing or null answer takes the choice's default. The answers fill the skeleton's {{choices.<id>}} placeholders (HTML-escaped in page content, slugged in slugs), drop the listed pages that were not picked, and set the theme. Answers 400 with data.choice, before anything is written, for an unknown choice, an answer of the wrong kind, text over 500 characters, a theme that is not an option or not installed, or a required choice with no answer and no default."
             siteFiles:
               type: object
               additionalProperties: true
-              description: Map of theme/custom file URLs to download from another HAXcms instance.
+              description: Map of theme/custom file URLs to download from another HAXcms instance. A .js file (the site's own JavaScript) is written only while site zip import is on (config security.siteZipImport or HAXCMS_SITE_ZIP_IMPORT=true); otherwise it is skipped and a theme that needs it falls back to the default theme.
           additionalProperties: true
       additionalProperties: true
     ApiKeysSettings:
@@ -4114,6 +4183,18 @@ components:
               description: >
                 License code from the HAXcms license list (for example by-sa,
                 cc0, mit), or null when the source states none HAX can apply.
+            title:
+              type: string
+              description: Site title (haxcmsToSite from an uploaded zip)
+            description:
+              type: string
+              description: Site description (haxcmsToSite from an uploaded zip)
+            theme:
+              type: string
+              nullable: true
+              description: >
+                Theme element the site used (haxcmsToSite from an uploaded
+                zip), or null when site.json names none
           additionalProperties: true
         warnings:
           type: array

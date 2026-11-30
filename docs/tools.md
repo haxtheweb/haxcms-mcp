@@ -1075,6 +1075,7 @@ Create a site pre-populated from an installed skeleton (a site template).
 | `name` | string \| null | no | null |
 | `title` | string \| null | no | null |
 | `description` | string | no | "" |
+| `choices` | object \| null | no | null |
 
 ## `delete_file`
 

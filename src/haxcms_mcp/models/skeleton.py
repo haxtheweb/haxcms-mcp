@@ -20,6 +20,7 @@ from pydantic import BaseModel, ConfigDict
 
 _HANDLED = {
     "meta",
+    "choices",
     "site",
     "build",
     "theme",
@@ -108,6 +109,8 @@ class Skeleton(BaseModel):
     site: dict[str, Any] = {}
     build: dict[str, Any] = {}
     theme: dict[str, Any] | None = None
+    # the questions asked before a site is created from it (a Kit; haxtheweb/issues#3434)
+    choices: list[dict[str, Any]] = []
 
     @classmethod
     def from_api(cls, data: dict[str, Any]) -> Skeleton:
@@ -116,11 +119,15 @@ class Skeleton(BaseModel):
         site = data.get("site")
         build = data.get("build")
         theme = data.get("theme")
+        choices = data.get("choices")
         extras = {key: value for key, value in data.items() if key not in _HANDLED}
         return cls(
             meta=meta,
             site=site if isinstance(site, dict) else {},
             build=build if isinstance(build, dict) else {},
             theme=theme if isinstance(theme, dict) else None,
+            choices=[c for c in choices if isinstance(c, dict)]
+            if isinstance(choices, list)
+            else [],
             **extras,
         )

@@ -13,7 +13,7 @@ hand-written from `git log` for the initial release (PLAN T9.6).
 
 ### Changed
 
-- Vendored HAXcms specs synced from haxcms-nodejs `kits/skeleton-choices` (14275fb88): `build.choices` on site creation, plus spec changes already on haxcms-nodejs main.
+- Vendored HAXcms specs synced from haxcms-nodejs `main` (127a9f44): `build.choices` on site creation and skeleton `choices` listings, the single-field `updateSiteDetails` site route, and the `subfolder` field on file uploads.
 
 ## [26.11.0] - 2026-11-25
 

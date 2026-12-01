@@ -146,6 +146,16 @@ def update_site_seo(site: str) -> Route:
     )
 
 
+def update_site_details(site: str) -> Route:
+    """PATCH /x/api/v1/site/details - Update one site field (title, description or icon)"""
+    return Route(
+        "updateSiteDetails",
+        "PATCH",
+        f"/_sites/{q(site)}/x/api/v1/site/details",
+        "bearer+site",
+    )
+
+
 def update_site_outline(site: str) -> Route:
     """PATCH /x/api/v1/site/outline"""
     return Route(
@@ -648,6 +658,7 @@ OPERATIONS: dict[str, tuple[str, str, str]] = {
     "updateSiteAllowedBlocks": ("PATCH", "/_sites/{site}/x/api/v1/site/blocks", "bearer+site"),
     "updateSiteEditorSettings": ("PATCH", "/_sites/{site}/x/api/v1/site/editor", "bearer+site"),
     "updateSiteSeo": ("PATCH", "/_sites/{site}/x/api/v1/site/seo", "bearer+site"),
+    "updateSiteDetails": ("PATCH", "/_sites/{site}/x/api/v1/site/details", "bearer+site"),
     "updateSiteOutline": ("PATCH", "/_sites/{site}/x/api/v1/site/outline", "bearer+site"),
     "normalizeSiteSlugs": ("POST", "/_sites/{site}/x/api/v1/site/normalize-slugs", "bearer+site"),
     "downloadItemExport": (

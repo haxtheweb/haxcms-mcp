@@ -246,6 +246,36 @@ def archive_site(site_name: str) -> Route:
     )
 
 
+def list_archived_sites() -> Route:
+    """GET /system/api/v1/archived-sites - List archived sites so one can be restored"""
+    return Route(
+        "listArchivedSites",
+        "GET",
+        "/system/api/v1/archived-sites",
+        "bearer+user",
+    )
+
+
+def restore_archived_site(archived_name: str) -> Route:
+    """POST /system/api/v1/archived-sites/{archivedName}/restore - Restore an archived site"""
+    return Route(
+        "restoreArchivedSite",
+        "POST",
+        f"/system/api/v1/archived-sites/{q(archived_name)}/restore",
+        "bearer+user",
+    )
+
+
+def download_archived_site(archived_name: str) -> Route:
+    """POST /system/api/v1/archived-sites/{archivedName}/download"""
+    return Route(
+        "downloadArchivedSite",
+        "POST",
+        f"/system/api/v1/archived-sites/{q(archived_name)}/download",
+        "bearer+user",
+    )
+
+
 def download_site(site_name: str) -> Route:
     """POST /system/api/v1/sites/{siteName}/download"""
     return Route(
@@ -1032,6 +1062,17 @@ OPERATIONS: dict[str, tuple[str, str, str]] = {
     "siteInfoPost": ("POST", "/system/api/v1/sites/{siteName}", "bearer+user"),
     "cloneSite": ("POST", "/system/api/v1/sites/{siteName}/clone", "bearer+user"),
     "archiveSite": ("POST", "/system/api/v1/sites/{siteName}/archive", "bearer+user"),
+    "listArchivedSites": ("GET", "/system/api/v1/archived-sites", "bearer+user"),
+    "restoreArchivedSite": (
+        "POST",
+        "/system/api/v1/archived-sites/{archivedName}/restore",
+        "bearer+user",
+    ),
+    "downloadArchivedSite": (
+        "POST",
+        "/system/api/v1/archived-sites/{archivedName}/download",
+        "bearer+user",
+    ),
     "downloadSite": ("POST", "/system/api/v1/sites/{siteName}/download", "bearer+user"),
     "downloadSiteSkeleton": (
         "POST",

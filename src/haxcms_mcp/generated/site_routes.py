@@ -96,6 +96,16 @@ def check_site_links(site: str) -> Route:
     )
 
 
+def report_site_page_check(site: str) -> Route:
+    """POST /x/api/v1/site/page-check - Store page check results for pages of this site"""
+    return Route(
+        "reportSitePageCheck",
+        "POST",
+        f"/_sites/{q(site)}/x/api/v1/site/page-check",
+        "bearer+site",
+    )
+
+
 def update_site_appearance(site: str) -> Route:
     """PATCH /x/api/v1/site/appearance - Update site appearance settings"""
     return Route(
@@ -147,7 +157,7 @@ def update_site_seo(site: str) -> Route:
 
 
 def update_site_details(site: str) -> Route:
-    """PATCH /x/api/v1/site/details - Update one site field (title, description or icon)"""
+    """PATCH /x/api/v1/site/details"""
     return Route(
         "updateSiteDetails",
         "PATCH",
@@ -653,6 +663,7 @@ OPERATIONS: dict[str, tuple[str, str, str]] = {
         "bearer+site",
     ),
     "checkSiteLinks": ("POST", "/_sites/{site}/x/api/v1/site/check-links", "bearer+site"),
+    "reportSitePageCheck": ("POST", "/_sites/{site}/x/api/v1/site/page-check", "bearer+site"),
     "updateSiteAppearance": ("PATCH", "/_sites/{site}/x/api/v1/site/appearance", "bearer+site"),
     "updateSitePlatform": ("PATCH", "/_sites/{site}/x/api/v1/site/platform", "bearer+site"),
     "updateSiteAllowedBlocks": ("PATCH", "/_sites/{site}/x/api/v1/site/blocks", "bearer+site"),

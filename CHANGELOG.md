@@ -7,6 +7,8 @@ hand-written from `git log` for the initial release (PLAN T9.6).
 
 ## [Unreleased]
 
+## [26.12.0] - 2026-12-04
+
 ### Added
 
 - `create_site_from_skeleton` takes `choices`: answers to the questions a skeleton asks when it is offered as a Kit (text, select, boolean, pages, theme), keyed by choice id. HAXcms fills them into the skeleton and refuses a wrong or missing required answer with INVALID_ARGUMENT before anything is written. `get_skeleton` returns the skeleton's `choices` (https://github.com/haxtheweb/issues/issues/3434).

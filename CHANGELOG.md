@@ -7,6 +7,19 @@ hand-written from `git log` for the initial release (PLAN T9.6).
 
 ## [Unreleased]
 
+### Added
+
+- `list_importers` (read-only): the platforms `create_site_from_platform` takes, plus the importer
+  plugins a HAXcms instance offers to MCP (`GET plugins/contributions?surface=mcp`), each with what
+  it asks for (`input`) and the file types it takes (`uploads`). On a backend without the plugin
+  platform it reports `plugin_platform: false` and lists only the built-in platforms. Plugin
+  importers are listed, not yet runnable through `create_site_from_platform`.
+
+### Changed
+
+- Vendored HAXcms specs synced from haxcms-nodejs `main` (948a6466), which now carries the plugin
+  platform routes (`plugins/contributions` and the rest).
+
 ### Fixed
 
 - `server.json` (the MCP registry entry) carries 26.12.0; the 26.12.0 release bumped `pyproject.toml` but left it at 26.11.0.

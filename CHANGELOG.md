@@ -7,6 +7,10 @@ hand-written from `git log` for the initial release (PLAN T9.6).
 
 ## [Unreleased]
 
+### Fixed
+
+- `server.json` (the MCP registry entry) carries 26.12.0; the 26.12.0 release bumped `pyproject.toml` but left it at 26.11.0.
+
 ## [26.12.0] - 2026-12-04
 
 ### Added

@@ -14,6 +14,9 @@ hand-written from `git log` for the initial release (PLAN T9.6).
   `rename_template` and `delete_template`, through the `template` entity routes. `scope` is
   `site` (this Site's `_config`, the default) or `user` (My templates); a host without a per-user
   folder (HAXiam) refuses `user`, and `list_templates` then lists `site` only.
+- Region record tools (haxtheweb/issues#3408): `list_regions` and `get_region` (read-only),
+  `save_region` (add, or replace with `region_id`; `visibility` everywhere / page /
+  pageAndChildren) and `delete_region`, through the `region` entity routes.
 - `list_importers` (read-only): the platforms `create_site_from_platform` takes, plus the importer
   plugins a HAXcms instance offers to MCP (`GET plugins/contributions?surface=mcp`), each with what
   it asks for (`input`) and the file types it takes (`uploads`). On a backend without the plugin
@@ -22,6 +25,11 @@ hand-written from `git log` for the initial release (PLAN T9.6).
 
 ### Changed
 
+- `set_theme_regions` now fails UNSUPPORTED: HAXcms retired page-list regions and ignores them
+  on the appearance save, so the tool would have reported a change that never happened. Use
+  `save_region`.
+- Vendored HAXcms specs re-synced from haxcms-nodejs `main` (91aec6a62): the retired
+  `/x/api/v1/regions` routes are gone, and templates carry `templateType`.
 - The release workflow publishes `server.json` to the official MCP Registry after PyPI, with
   GitHub OIDC and no stored token. A `registry-only` mode republishes the entry for a version
   already on PyPI.

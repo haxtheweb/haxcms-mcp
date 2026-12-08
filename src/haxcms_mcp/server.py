@@ -42,6 +42,7 @@ from haxcms_mcp.tools.files import register_files_tools
 from haxcms_mcp.tools.imports import register_import_tools
 from haxcms_mcp.tools.outline import register_outline_tools
 from haxcms_mcp.tools.pages import register_pages_tools
+from haxcms_mcp.tools.regions import register_regions_tools
 from haxcms_mcp.tools.settings import register_settings_tools
 from haxcms_mcp.tools.sites import register_sites_tools
 from haxcms_mcp.tools.templates import register_templates_tools
@@ -144,6 +145,7 @@ def build_server(settings: Settings) -> FastMCP:
     register_files_tools(mcp, settings, client, catalog)
     register_settings_tools(mcp, settings, client)
     register_templates_tools(mcp, settings, client)
+    register_regions_tools(mcp, settings, client)
     register_import_tools(mcp, settings, client)
     register_converter_tools(mcp, settings, client)
     register_export_tools(mcp, settings, client)

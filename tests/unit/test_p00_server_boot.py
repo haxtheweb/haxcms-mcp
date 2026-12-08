@@ -56,7 +56,8 @@ async def test_server_lists_the_registered_tools() -> None:
     # content tools and the 37 typed block tools (T4.5); Phase 5 the eight files tools
     # (T5.6); Phase 6 the eleven settings tools (T6.4); Phase 7 the three import tools
     # and the twelve generated converters (T7.4/T7.5); Phase 8 the five export tools
-    # (T8.4); the five template tools (haxtheweb/issues#3052) — 122 in total.
+    # (T8.4); the five template tools (haxtheweb/issues#3052) and four region record tools
+    # (haxtheweb/issues#3408) — 126 in total.
     assert sorted(by_name) == [
         "add_accent_card",
         "add_audio",
@@ -121,6 +122,7 @@ async def test_server_lists_the_registered_tools() -> None:
         "create_site_from_skeleton",
         "delete_file",
         "delete_page",
+        "delete_region",
         "delete_template",
         "download_site_skeleton",
         "download_site_zip",
@@ -134,6 +136,7 @@ async def test_server_lists_the_registered_tools() -> None:
         "get_page_blocks",
         "get_page_content",
         "get_page_revision",
+        "get_region",
         "get_server_info",
         "get_site",
         "get_site_settings",
@@ -145,6 +148,7 @@ async def test_server_lists_the_registered_tools() -> None:
         "list_importers",
         "list_page_revisions",
         "list_pages",
+        "list_regions",
         "list_sites",
         "list_skeletons",
         "list_tags",
@@ -162,6 +166,7 @@ async def test_server_lists_the_registered_tools() -> None:
         "reorder_pages",
         "replace_block",
         "restore_page_revision",
+        "save_region",
         "save_site_as_template",
         "save_template",
         "search_site",
@@ -500,6 +505,7 @@ async def test_idempotent_hint_defaults_to_false_for_writes() -> None:
         "regenerate_alternate_formats",
         "rename_template",
         "delete_template",
+        "delete_region",
     }
     for tool in tools:
         ann = tool.annotations

@@ -50,16 +50,27 @@ async def test_theme_journey(mcp: McpTestClient, haxcms: HaxcmsRuntime) -> None:
         assert themed["theme"]["element"] == "learn-two-theme"
         assert any("registry defaults" in warning for warning in themed["warnings"])
 
-        # regions are assigned AFTER the switch (the switch reset them)
-        await mcp.call("set_theme_regions", region="sidebarFirst", page_ids=[welcome_id], site=SITE)
+        # content goes in a region as a region record (haxtheweb/issues#3408), kept in
+        # _config and untouched by theme switches
+        placed = await mcp.call(
+            "save_region",
+            title="Welcome note",
+            html="<p>Start with the welcome page.</p>",
+            region="sidebarFirst",
+            visibility="page",
+            page=welcome_id,
+            site=SITE,
+        )
+        assert placed["page"] == welcome_id and placed["region"] == "sidebarFirst"
 
-        # get_site_settings reflects all three: theme, variables, region assignment
+        # get_site_settings reflects the theme and its variables
         final = await mcp.call("get_site_settings", site=SITE)
         assert final["theme"]["element"] == "learn-two-theme"
         assert final["theme"]["palette"] == "learn"
         assert final["theme"]["css_variable"] == "--simple-colors-default-theme-deep-purple-7"
         assert final["theme"]["icon"] == "account"
-        assert final["theme"]["regions"]["sidebarFirst"] == [welcome_id]
+        held = await mcp.call("list_regions", region="sidebarFirst", site=SITE)
+        assert [r["id"] for r in held["records"]] == [placed["id"]]
 
         # and the on-disk manifest agrees (the settings dialog writes site.json)
         theme_block = haxcms.read_site_json(SITE)["metadata"]["theme"]
@@ -69,7 +80,8 @@ async def test_theme_journey(mcp: McpTestClient, haxcms: HaxcmsRuntime) -> None:
             "--simple-colors-default-theme-deep-purple-7"
         )
         assert theme_block["variables"]["icon"] == "account"
-        assert theme_block["regions"]["sidebarFirst"] == [welcome_id]
+        index = haxcms.site_dir(SITE) / "_config" / "entities" / "regions.json"
+        assert placed["id"] in index.read_text(encoding="utf-8")
     finally:
         # cleanup must not mask the real failure
         with contextlib.suppress(Exception):

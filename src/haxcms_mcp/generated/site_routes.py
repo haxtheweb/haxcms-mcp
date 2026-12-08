@@ -558,26 +558,6 @@ def get_block_by_name(site: str, webcomponent_name: str) -> Route:
     )
 
 
-def list_regions(site: str) -> Route:
-    """GET /x/api/v1/regions - List regions and item counts"""
-    return Route(
-        "listRegions",
-        "GET",
-        f"/_sites/{q(site)}/x/api/v1/regions",
-        "none",
-    )
-
-
-def get_region_by_name(site: str, region_name: str) -> Route:
-    """GET /x/api/v1/regions/{regionName} - Get one region and member item records"""
-    return Route(
-        "getRegionByName",
-        "GET",
-        f"/_sites/{q(site)}/x/api/v1/regions/{q(region_name)}",
-        "none",
-    )
-
-
 def list_themes(site: str) -> Route:
     """GET /x/api/v1/themes - List available themes"""
     return Route(
@@ -953,8 +933,6 @@ OPERATIONS: dict[str, tuple[str, str, str]] = {
     ),
     "listBlocks": ("GET", "/_sites/{site}/x/api/v1/blocks", "none"),
     "getBlockByName": ("GET", "/_sites/{site}/x/api/v1/blocks/{webcomponentName}", "none"),
-    "listRegions": ("GET", "/_sites/{site}/x/api/v1/regions", "none"),
-    "getRegionByName": ("GET", "/_sites/{site}/x/api/v1/regions/{regionName}", "none"),
     "listThemes": ("GET", "/_sites/{site}/x/api/v1/themes", "none"),
     "getActiveTheme": ("GET", "/_sites/{site}/x/api/v1/themes/active", "none"),
     "getThemeByName": ("GET", "/_sites/{site}/x/api/v1/themes/{themeName}", "none"),

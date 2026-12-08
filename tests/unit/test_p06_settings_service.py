@@ -245,29 +245,13 @@ async def test_set_site_theme_hidden_warns() -> None:
 # --- set_theme_regions ----------------------------------------------------------------------------
 
 
-@respx.mock
-async def test_set_theme_regions_resolves_pages() -> None:
-    mock_auth()
-    mock_manifest_get()
-    respx.get(f"{API}/items/welcome").mock(
-        return_value=envelope({"id": "item-9", "title": "Welcome", "slug": "welcome"})
-    )
-    respx.get(f"{API}/items/item-1").mock(
-        return_value=envelope({"id": "item-1", "title": "Home", "slug": "home"})
-    )
-    route = respx.patch(APPEARANCE_URL).mock(
-        return_value=envelope({"saved": True, "appearance": {"theme": True}})
-    )
-    async with HaxcmsClient(make_settings()) as client:
-        await settings_service.set_theme_regions(
-            client, "demo", "sidebarFirst", ["welcome", "item-1"]
-        )
-    assert sent(route) == {
-        "site": {"name": "demo"},
-        "manifest": {
-            "theme": {"manifest-metadata-theme-regions-sidebarFirst": ["item-9", "item-1"]}
-        },
-    }
+async def test_set_theme_regions_is_retired() -> None:
+    """Page-list regions are retired upstream (haxtheweb/issues#3408): HAXcms ignores them,
+    so the tool refuses instead of reporting a change that never happened."""
+    with pytest.raises(HaxcmsMcpError) as excinfo:
+        await settings_service.set_theme_regions(None, "demo", "sidebarFirst", ["home"])  # type: ignore[arg-type]
+    assert excinfo.value.code is ErrorCode.UNSUPPORTED
+    assert "save_region" in (excinfo.value.hint or "")
 
 
 async def test_set_theme_regions_validates_region_before_http() -> None:

@@ -80,7 +80,7 @@ The visual design applied to a whole Site, identified by a machine name such as 
 _Avoid_: template, skin, layout
 
 **Region**:
-A named slot in a Theme (header, sidebarFirst, sidebarSecond, contentTop, contentBottom, footerPrimary, footerSecondary) that shows the content of chosen Pages on every Page.
+A named slot in a Theme (header, sidebarFirst, sidebarSecond, contentTop, contentBottom, footerPrimary, footerSecondary). It shows Region records: content kept in the Site's `_config`, each shown everywhere, on one Page, or on a Page and its children. Regions no longer show chosen Pages.
 
 **Skeleton**:
 A reusable Site starting structure: a Theme plus a set of pre-titled Pages with placeholder content. Creating a Site from a Skeleton copies that structure.

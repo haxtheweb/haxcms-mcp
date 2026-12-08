@@ -56,7 +56,7 @@ async def list_templates(client: HaxcmsClient, site: str, scope: str | None = No
     kept: list[TemplateScope] = []
     found: list[TemplateSummary] = []
     for each in scopes:
-        response = await site_api.list_templates_raw(client, site, each)
+        response = await site_api.list_records_raw(client, site, site_api.TEMPLATE_TYPE, each)
         if site_api.scope_refused(response) and scope is None:
             continue
         if response.status_code >= 400:
@@ -72,7 +72,7 @@ async def list_templates(client: HaxcmsClient, site: str, scope: str | None = No
 async def get_template(client: HaxcmsClient, site: str, template_id: str, scope: str) -> Template:
     """One Template with its HTML."""
     the_scope = validate_scope(scope)
-    record = await site_api.get_template(client, site, the_scope, template_id)
+    record = await site_api.get_record(client, site, site_api.TEMPLATE_TYPE, the_scope, template_id)
     return template_from_record(record, the_scope)
 
 
@@ -125,9 +125,10 @@ async def save_template(
                 f"a template description is at most {MAX_DESCRIPTION} characters",
             )
         metadata["description"] = description.strip()
-    record = await site_api.create_template(
+    record = await site_api.create_record(
         client,
         site,
+        site_api.TEMPLATE_TYPE,
         the_scope,
         {"title": the_title, "metadata": metadata, "content": content},
     )
@@ -140,10 +141,13 @@ async def rename_template(
     """A new title; the HTML, order and metadata are saved as they were."""
     the_scope = validate_scope(scope)
     the_title = clean_title(title)
-    current = await site_api.get_template(client, site, the_scope, template_id)
-    record = await site_api.save_template(
+    current = await site_api.get_record(
+        client, site, site_api.TEMPLATE_TYPE, the_scope, template_id
+    )
+    record = await site_api.save_record(
         client,
         site,
+        site_api.TEMPLATE_TYPE,
         the_scope,
         template_id,
         {
@@ -161,5 +165,7 @@ async def delete_template(
 ) -> dict[str, Any]:
     """Delete one Template; deleting one that isn't there is not an error."""
     the_scope = validate_scope(scope)
-    data = await site_api.delete_template(client, site, the_scope, template_id)
+    data = await site_api.delete_record(
+        client, site, site_api.TEMPLATE_TYPE, the_scope, template_id
+    )
     return {"deleted": True, "id": data.get("id", template_id), "scope": the_scope}

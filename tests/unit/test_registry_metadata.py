@@ -47,3 +47,23 @@ def test_environment_variables_are_real_settings() -> None:
         assert variable["name"].removeprefix("HAXCMS_MCP_") in fields
     secrets = {v["name"] for v in package["environmentVariables"] if v["isSecret"]}
     assert secrets == {"HAXCMS_MCP_PASSWORD"}
+
+
+def test_reported_version_is_the_installed_package() -> None:
+    # --version, server_info and the MCP handshake all read __version__; it must be the
+    # release number the registry lists, not a hard-coded placeholder
+    from haxcms_mcp import __version__
+
+    assert __version__ == PROJECT["version"]
+
+
+async def test_handshake_reports_the_package_version() -> None:
+    from fastmcp import Client
+
+    from haxcms_mcp.config import Settings
+    from haxcms_mcp.server import build_server
+
+    settings = Settings(base_url="http://hax.invalid")  # type: ignore[call-arg]
+    async with Client(build_server(settings)) as client:
+        assert client.server_info is not None
+        assert client.server_info.version == PROJECT["version"]

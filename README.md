@@ -36,15 +36,18 @@ the per-site API are the contract ([ADR-0001](docs/adr/0001-http-wrapper-over-ru
 Requires Python 3.12+ and [uv](https://docs.astral.sh/uv/).
 
 ```bash
-# as a tool, from a clone of this repo
-git clone https://github.com/haxtheweb/haxcms-mcp && cd haxcms-mcp
-uv tool install .
-
-# or straight from git
-uv tool install git+https://github.com/haxtheweb/haxcms-mcp
+# as a tool, from PyPI (the latest release)
+uv tool install haxcms-mcp
 
 # or run it once without installing
-uvx --from git+https://github.com/haxtheweb/haxcms-mcp haxcms-mcp
+uvx haxcms-mcp
+
+# or the latest main, ahead of the next release
+uv tool install git+https://github.com/haxtheweb/haxcms-mcp
+
+# or from a clone of this repo
+git clone https://github.com/haxtheweb/haxcms-mcp && cd haxcms-mcp
+uv tool install .
 ```
 
 `uv tool install` puts the `haxcms-mcp` command on your PATH.
@@ -186,7 +189,7 @@ Add to `claude_desktop_config.json` (stdio; env carries the credentials):
 ```
 
 If `haxcms-mcp` is not on the PATH Desktop sees, use the absolute path (`uv tool dir` shows where
-tools live) or `"command": "uvx", "args": ["--from", "git+https://github.com/haxtheweb/haxcms-mcp", "haxcms-mcp"]`.
+tools live) or `"command": "uvx", "args": ["haxcms-mcp"]`.
 
 ### Other agents
 
@@ -198,7 +201,7 @@ Any MCP client that starts a stdio server takes the same command and environment
   "mcpServers": {
     "haxcms": {
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/haxtheweb/haxcms-mcp", "haxcms-mcp"],
+      "args": ["haxcms-mcp"],
       "env": {
         "HAXCMS_MCP_BASE_URL": "http://localhost:3000",
         "HAXCMS_MCP_USERNAME": "admin",

@@ -15,6 +15,7 @@ from fastmcp import FastMCP
 from starlette.requests import Request
 from starlette.responses import FileResponse, JSONResponse, Response
 
+from haxcms_mcp import __version__
 from haxcms_mcp.client import HaxcmsClient
 from haxcms_mcp.compat import CompatChecker
 from haxcms_mcp.config import Settings
@@ -110,6 +111,8 @@ def build_server(settings: Settings) -> FastMCP:
     auth = build_auth_provider(settings, client) if settings.per_caller_auth else None
     mcp = FastMCP(
         "haxcms-mcp",
+        # serverInfo.version in the MCP handshake; without it FastMCP reports its own version
+        version=__version__,
         lifespan=_lifespan,
         auth=auth,
         # remote callers never see raw exception text (paths, hosts) from unexpected errors;

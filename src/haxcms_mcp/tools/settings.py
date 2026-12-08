@@ -151,13 +151,12 @@ def register_settings_tools(mcp: FastMCP, settings: Settings, client: HaxcmsClie
         page_ids: list[str],
         site: str | None = None,
     ) -> dict[str, Any]:
-        """Assign pages to one theme region (menus/sidebars/footers); returns fresh settings.
+        """RETIRED: always fails UNSUPPORTED. Use save_region / list_regions.
 
-        `region` is one of: header, sidebarFirst, sidebarSecond, contentTop, contentBottom,
-        footerPrimary, footerSecondary (exact camelCase). `page_ids` is the FULL replacement
-        list for that region — page ids or slugs (each pre-resolved; unknown pages fail
-        NOT_FOUND) — and `page_ids=[]` clears the region. Other regions are untouched, but
-        note set_site_theme resets ALL regions to the registry defaults.
+        Theme regions are no longer lists of pages (haxtheweb/issues#3408): they hold Region
+        records, content shown everywhere, on one page, or on a page and its children. HAXcms
+        ignores page lists sent to the appearance save, so this tool refuses rather than
+        report a change that never happened.
         """
         name = resolve_site(site, settings.default_site)
         result = await settings_service.set_theme_regions(client, name, region, page_ids)

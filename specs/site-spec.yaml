@@ -40,8 +40,6 @@ tags:
     description: Custom element registry and descriptor endpoints.
   - name: blocks
     description: Block catalog, usage analytics, and block descriptor endpoints.
-  - name: regions
-    description: Region listing and region member endpoints.
   - name: themes
     description: Theme listing and active theme endpoints.
   - name: reports
@@ -890,11 +888,16 @@ paths:
         any of several, sort (one field, -field for descending), offset,
         limit (1 to 500, 50 by default) and fields (names separated by
         commas; id is always returned). Only the type's filterableFields,
-        sortableFields and selectableFields may be used. Spec:
+        sortableFields and selectableFields may be used. Anyone may read
+        site-scope records (the site's public _config, which a HAXcms server
+        never serves as files); a signed-in caller must also send this site's
+        X-HAXCMS-Site-Token (403 without it), and any other scope needs one
+        (401 sign-in-required for an anonymous caller). Spec:
         https://github.com/haxtheweb/json-outline-schema/blob/master/ENTITIES.md#routes
       security:
         - bearerAuth: []
           siteTokenHeader: []
+        - {}
       parameters:
         - name: type
           in: path
@@ -912,7 +915,9 @@ paths:
           description: >
             One of the type's storage scopes (default: its storage scope).
             template takes site (this site's) or user (the signed-in user's
-            own). Any other is 400 (scope-not-allowed).
+            own). Any other is 400 (scope-not-allowed), and so is user on a
+            host whose user scope is shared by every user (HAXiam, until
+            https://github.com/haxtheweb/issues/issues/2479).
         - name: sort
           in: query
           required: false
@@ -991,7 +996,9 @@ paths:
           description: >
             One of the type's storage scopes (default: its storage scope).
             template takes site (this site's) or user (the signed-in user's
-            own). Any other is 400 (scope-not-allowed).
+            own). Any other is 400 (scope-not-allowed), and so is user on a
+            host whose user scope is shared by every user (HAXiam, until
+            https://github.com/haxtheweb/issues/issues/2479).
       requestBody:
         required: true
         content:
@@ -1053,9 +1060,14 @@ paths:
         - entities
       operationId: getEntityRecord
       summary: Load one record of a jos.index type, with its content
+      description: >
+        Anyone may load a site-scope record; a signed-in caller must also
+        send this site's X-HAXCMS-Site-Token (403 without it), and any other
+        scope needs one (401 sign-in-required for an anonymous caller).
       security:
         - bearerAuth: []
           siteTokenHeader: []
+        - {}
       parameters:
         - name: type
           in: path
@@ -1081,7 +1093,9 @@ paths:
           description: >
             One of the type's storage scopes (default: its storage scope).
             template takes site (this site's) or user (the signed-in user's
-            own). Any other is 400 (scope-not-allowed).
+            own). Any other is 400 (scope-not-allowed), and so is user on a
+            host whose user scope is shared by every user (HAXiam, until
+            https://github.com/haxtheweb/issues/issues/2479).
       responses:
         "200":
           description: The record with its content
@@ -1145,7 +1159,9 @@ paths:
           description: >
             One of the type's storage scopes (default: its storage scope).
             template takes site (this site's) or user (the signed-in user's
-            own). Any other is 400 (scope-not-allowed).
+            own). Any other is 400 (scope-not-allowed), and so is user on a
+            host whose user scope is shared by every user (HAXiam, until
+            https://github.com/haxtheweb/issues/issues/2479).
       requestBody:
         required: true
         content:
@@ -1231,7 +1247,9 @@ paths:
           description: >
             One of the type's storage scopes (default: its storage scope).
             template takes site (this site's) or user (the signed-in user's
-            own). Any other is 400 (scope-not-allowed).
+            own). Any other is 400 (scope-not-allowed), and so is user on a
+            host whose user scope is shared by every user (HAXiam, until
+            https://github.com/haxtheweb/issues/issues/2479).
       responses:
         "200":
           description: The record is gone
@@ -1307,7 +1325,6 @@ paths:
         - $ref: "#/components/parameters/FilterTags"
         - $ref: "#/components/parameters/FilterPublished"
         - $ref: "#/components/parameters/FilterPageType"
-        - $ref: "#/components/parameters/FilterRegion"
         - $ref: "#/components/parameters/PageLimit"
         - $ref: "#/components/parameters/PageOffset"
         - $ref: "#/components/parameters/Sort"
@@ -1602,7 +1619,6 @@ paths:
                           "updated": 1760095000,
                           "tags": "biology,plants",
                         },
-                      "region": null,
                       "tags": ["biology", "plants"],
                       "published": true,
                       "links":
@@ -1986,7 +2002,6 @@ paths:
         - $ref: "#/components/parameters/FilterTags"
         - $ref: "#/components/parameters/FilterPublished"
         - $ref: "#/components/parameters/FilterPageType"
-        - $ref: "#/components/parameters/FilterRegion"
         - $ref: "#/components/parameters/PageLimit"
         - $ref: "#/components/parameters/PageOffset"
         - $ref: "#/components/parameters/Sort"
@@ -2735,7 +2750,6 @@ paths:
         - $ref: "#/components/parameters/FilterTags"
         - $ref: "#/components/parameters/FilterPublished"
         - $ref: "#/components/parameters/FilterPageType"
-        - $ref: "#/components/parameters/FilterRegion"
         - $ref: "#/components/parameters/PageLimit"
         - $ref: "#/components/parameters/PageOffset"
         - $ref: "#/components/parameters/Sort"
@@ -2901,57 +2915,6 @@ paths:
                     properties:
                       data:
                         $ref: "#/components/schemas/BlockRecord"
-        "404":
-          $ref: "#/components/responses/NotFound"
-  /x/api/v1/regions:
-    get:
-      tags:
-        - regions
-      operationId: listRegions
-      summary: List regions and item counts
-      parameters:
-        - $ref: "#/components/parameters/PageLimit"
-        - $ref: "#/components/parameters/PageOffset"
-        - $ref: "#/components/parameters/Sort"
-        - $ref: "#/components/parameters/Fields"
-      responses:
-        "200":
-          description: Region collection
-          content:
-            application/json:
-              schema:
-                allOf:
-                  - $ref: "#/components/schemas/ApiEnvelope"
-                  - type: object
-                    properties:
-                      data:
-                        $ref: "#/components/schemas/RegionCollection"
-        "404":
-          $ref: "#/components/responses/NotFound"
-  /x/api/v1/regions/{regionName}:
-    get:
-      tags:
-        - regions
-      operationId: getRegionByName
-      summary: Get one region and member item records
-      parameters:
-        - $ref: "#/components/parameters/RegionName"
-        - $ref: "#/components/parameters/PageLimit"
-        - $ref: "#/components/parameters/PageOffset"
-        - $ref: "#/components/parameters/Sort"
-        - $ref: "#/components/parameters/Fields"
-      responses:
-        "200":
-          description: Region detail
-          content:
-            application/json:
-              schema:
-                allOf:
-                  - $ref: "#/components/schemas/ApiEnvelope"
-                  - type: object
-                    properties:
-                      data:
-                        $ref: "#/components/schemas/RegionDetail"
         "404":
           $ref: "#/components/responses/NotFound"
   /x/api/v1/themes:
@@ -3178,7 +3141,6 @@ paths:
         - $ref: "#/components/parameters/FilterTags"
         - $ref: "#/components/parameters/FilterPublished"
         - $ref: "#/components/parameters/FilterPageType"
-        - $ref: "#/components/parameters/FilterRegion"
         - $ref: "#/components/parameters/PageLimit"
         - $ref: "#/components/parameters/PageOffset"
         - $ref: "#/components/parameters/Sort"
@@ -3247,7 +3209,6 @@ paths:
         - $ref: "#/components/parameters/FilterTags"
         - $ref: "#/components/parameters/FilterPublished"
         - $ref: "#/components/parameters/FilterPageType"
-        - $ref: "#/components/parameters/FilterRegion"
         - $ref: "#/components/parameters/PageLimit"
         - $ref: "#/components/parameters/PageOffset"
         - $ref: "#/components/parameters/Sort"
@@ -3290,7 +3251,6 @@ paths:
         - $ref: "#/components/parameters/FilterTags"
         - $ref: "#/components/parameters/FilterPublished"
         - $ref: "#/components/parameters/FilterPageType"
-        - $ref: "#/components/parameters/FilterRegion"
         - $ref: "#/components/parameters/PageLimit"
         - $ref: "#/components/parameters/PageOffset"
         - $ref: "#/components/parameters/Sort"
@@ -3890,12 +3850,6 @@ components:
       required: true
       schema:
         type: string
-    RegionName:
-      name: regionName
-      in: path
-      required: true
-      schema:
-        type: string
     ThemeName:
       name: themeName
       in: path
@@ -3962,12 +3916,6 @@ components:
         type: boolean
     FilterPageType:
       name: filter.pageType
-      in: query
-      required: false
-      schema:
-        type: string
-    FilterRegion:
-      name: filter.region
       in: query
       required: false
       schema:
@@ -4610,9 +4558,6 @@ components:
             out of the set automatically. Legacy pages may have an older
             object-shape array (full FileRecord objects); those self-heal to
             uuid strings on the next page save.
-        region:
-          type: string
-          nullable: true
         tags:
           type: array
           items:
@@ -5129,49 +5074,6 @@ components:
           items:
             type: object
             additionalProperties: true
-    RegionCollection:
-      type: object
-      properties:
-        count:
-          type: integer
-        total:
-          type: integer
-        page:
-          $ref: "#/components/schemas/PageInfo"
-        regions:
-          type: array
-          items:
-            $ref: "#/components/schemas/RegionRecord"
-        links:
-          type: object
-          additionalProperties:
-            type: string
-    RegionRecord:
-      type: object
-      properties:
-        name:
-          type: string
-        count:
-          type: integer
-        links:
-          type: object
-          additionalProperties:
-            type: string
-    RegionDetail:
-      type: object
-      properties:
-        region:
-          $ref: "#/components/schemas/RegionRecord"
-        page:
-          $ref: "#/components/schemas/PageInfo"
-        items:
-          type: array
-          items:
-            $ref: "#/components/schemas/ItemRecord"
-        links:
-          type: object
-          additionalProperties:
-            type: string
     ThemeCollection:
       type: object
       properties:
@@ -5769,6 +5671,9 @@ components:
           type: boolean
         required:
           type: boolean
+        hidden:
+          type: boolean
+          description: A helper other plugins depend on, with nothing for a person to choose (the manifest's hidden). A plugin list leaves it out; a screen turns it on with the plugin that needs it, after the same confirmation as any dependency
         unmet:
           type: array
           items:

@@ -434,22 +434,19 @@ async def set_site_theme(
 async def set_theme_regions(
     client: HaxcmsClient, site: str, region: str, page_ids: list[str]
 ) -> SiteSettings:
-    """Assign pages to one theme region; returns the fresh view.
-
-    `region` is one of the seven camelCase names; `page_ids` are ids-or-slugs (each
-    pre-resolved to an item id — the appearance route stores the array as sent) and
-    `page_ids=[]` clears the region. Other regions are untouched.
-    """
+    """Retired upstream (haxtheweb/issues#3408): HAXcms no longer writes page lists into
+    `metadata.theme.regions`. The appearance save still accepts those fields and ignores them,
+    so sending them would report success while changing nothing. Fail UNSUPPORTED instead and
+    point at Region records."""
     validate_region(region)
-    resolved: list[str] = []
-    for page in page_ids:
-        item = await find_page(client, site, str(page).strip())
-        if not item.id:
-            raise HaxcmsMcpError(ErrorCode.UPSTREAM_ERROR, f"page {page!r} resolved without an id")
-        resolved.append(item.id)
-    theme_payload = build_appearance_theme(region=region, region_page_ids=resolved)
-    await site_api.update_appearance(client, site, theme_payload)
-    return await get_site_settings(client, site)
+    raise HaxcmsMcpError(
+        ErrorCode.UNSUPPORTED,
+        "theme regions are no longer lists of pages; HAXcms ignores this write",
+        hint=(
+            "place content in a region with save_region (visibility everywhere, page or "
+            "pageAndChildren); list_regions shows what a region holds"
+        ),
+    )
 
 
 async def update_seo_settings(

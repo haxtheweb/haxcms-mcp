@@ -80,11 +80,15 @@ The visual design applied to a whole Site, identified by a machine name such as 
 _Avoid_: template, skin, layout
 
 **Region**:
-A named slot in a Theme (header, sidebarFirst, sidebarSecond, contentTop, contentBottom, footerPrimary, footerSecondary) that shows the content of chosen Pages on every Page.
+A named slot in a Theme (header, sidebarFirst, sidebarSecond, contentTop, contentBottom, footerPrimary, footerSecondary). It shows Region records: content kept in the Site's `_config`, each shown everywhere, on one Page, or on a Page and its children. Regions no longer show chosen Pages.
 
 **Skeleton**:
 A reusable Site starting structure: a Theme plus a set of pre-titled Pages with placeholder content. Creating a Site from a Skeleton copies that structure.
 _Avoid_: template (HAXcms also uses "save as template", which produces a Skeleton)
+
+**Template**:
+A saved group of Blocks, or a whole Page minus its page details, that authors stamp into Pages from the HAX editor's Templates tab. Kept outside the Manifest: in the Site's `_config` (scope `site`) or at the HAXcms level as My templates (scope `user`).
+_Avoid_: skeleton (a whole Site), stax (the editor's internal name)
 
 **Archive**:
 Moving a Site out of the active list into an archived folder. Reversible on disk, but the API exposes no restore.

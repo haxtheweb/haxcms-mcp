@@ -117,17 +117,15 @@ async def test_set_site_theme_element_palette_accent(
     assert theme_block["variables"]["cssVariable"] == "--simple-colors-default-theme-deep-purple-7"
 
 
-async def test_set_theme_regions(
+async def test_set_theme_regions_is_retired(
     mcp: McpTestClient, site: str, haxcms: HaxcmsRuntime, page: Item
 ) -> None:
-    """The region array is stored under metadata.theme.regions (page id, not slug)."""
-    view = await mcp.call(
-        "set_theme_regions", region="sidebarFirst", page_ids=[page.slug], site=site
-    )
-    assert view["theme"]["regions"]["sidebarFirst"] == [page.id]
-
-    regions = haxcms.read_site_json(site)["metadata"]["theme"]["regions"]
-    assert regions["sidebarFirst"] == [page.id]
+    """Page-list regions are retired upstream: the tool refuses and site.json is unchanged."""
+    before = haxcms.read_site_json(site)["metadata"]["theme"].get("regions")
+    with pytest.raises(Exception) as excinfo:
+        await mcp.call("set_theme_regions", region="sidebarFirst", page_ids=[page.slug], site=site)
+    assert "UNSUPPORTED" in str(excinfo.value)
+    assert haxcms.read_site_json(site)["metadata"]["theme"].get("regions") == before
 
 
 async def test_update_author_info(mcp: McpTestClient, site: str, haxcms: HaxcmsRuntime) -> None:

@@ -19,6 +19,10 @@ hand-written from `git log` for the initial release (PLAN T9.6).
 
 - Vendored HAXcms specs synced from haxcms-nodejs `main` (948a6466), which now carries the plugin
   platform routes (`plugins/contributions` and the rest).
+- Vendored HAXcms specs re-synced from haxcms-nodejs `main` (7c8048fd): the entity record routes
+  (`x/api/v1/entities/{type}` list and create, `{type}/{key}` get, save and delete, used by regions
+  and templates) and the plugin listing's `settingsForm` and `admin` fields. The server no longer
+  reports a spec mismatch against current HAXcms. No tools change.
 
 ### Fixed
 

@@ -206,6 +206,56 @@ def list_entity_descriptors(site: str) -> Route:
     )
 
 
+def list_entity_records(site: str, type: str) -> Route:
+    """GET /x/api/v1/entities/{type}"""
+    return Route(
+        "listEntityRecords",
+        "GET",
+        f"/_sites/{q(site)}/x/api/v1/entities/{q(type)}",
+        "bearer+site",
+    )
+
+
+def create_entity_record(site: str, type: str) -> Route:
+    """POST /x/api/v1/entities/{type} - Add a record to a jos.index type"""
+    return Route(
+        "createEntityRecord",
+        "POST",
+        f"/_sites/{q(site)}/x/api/v1/entities/{q(type)}",
+        "bearer+site",
+    )
+
+
+def get_entity_record(site: str, type: str, key: str) -> Route:
+    """GET /x/api/v1/entities/{type}/{key}"""
+    return Route(
+        "getEntityRecord",
+        "GET",
+        f"/_sites/{q(site)}/x/api/v1/entities/{q(type)}/{q(key)}",
+        "bearer+site",
+    )
+
+
+def save_entity_record(site: str, type: str, key: str) -> Route:
+    """PUT /x/api/v1/entities/{type}/{key} - Save the record at this id, new or replaced"""
+    return Route(
+        "saveEntityRecord",
+        "PUT",
+        f"/_sites/{q(site)}/x/api/v1/entities/{q(type)}/{q(key)}",
+        "bearer+site",
+    )
+
+
+def delete_entity_record(site: str, type: str, key: str) -> Route:
+    """DELETE /x/api/v1/entities/{type}/{key} - Delete a record and its HTML file"""
+    return Route(
+        "deleteEntityRecord",
+        "DELETE",
+        f"/_sites/{q(site)}/x/api/v1/entities/{q(type)}/{q(key)}",
+        "bearer+site",
+    )
+
+
 def list_schemas(site: str) -> Route:
     """GET /x/api/v1/schemas - List schema descriptors and JSON schema fragments"""
     return Route(
@@ -828,6 +878,15 @@ OPERATIONS: dict[str, tuple[str, str, str]] = {
         "none",
     ),
     "listEntityDescriptors": ("GET", "/_sites/{site}/x/api/v1/entities", "bearer+site"),
+    "listEntityRecords": ("GET", "/_sites/{site}/x/api/v1/entities/{type}", "bearer+site"),
+    "createEntityRecord": ("POST", "/_sites/{site}/x/api/v1/entities/{type}", "bearer+site"),
+    "getEntityRecord": ("GET", "/_sites/{site}/x/api/v1/entities/{type}/{key}", "bearer+site"),
+    "saveEntityRecord": ("PUT", "/_sites/{site}/x/api/v1/entities/{type}/{key}", "bearer+site"),
+    "deleteEntityRecord": (
+        "DELETE",
+        "/_sites/{site}/x/api/v1/entities/{type}/{key}",
+        "bearer+site",
+    ),
     "listSchemas": ("GET", "/_sites/{site}/x/api/v1/schemas", "none"),
     "listItems": ("GET", "/_sites/{site}/x/api/v1/items", "none"),
     "createItem": ("POST", "/_sites/{site}/x/api/v1/items", "bearer+site"),

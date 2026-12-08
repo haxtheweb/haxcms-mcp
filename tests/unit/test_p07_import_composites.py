@@ -122,7 +122,12 @@ class FakeInstance:
         return ok(self.import_response)
 
     def _platform(self, request: httpx.Request) -> httpx.Response:
-        self.platform_bodies.append({"path": request.url.path, **json.loads(request.content)})
+        if request.headers.get("content-type", "").startswith("multipart/"):
+            self.platform_bodies.append(
+                {"path": request.url.path, "multipart": multipart_fields(request)}
+            )
+        else:
+            self.platform_bodies.append({"path": request.url.path, **json.loads(request.content)})
         return ok(self.import_response)
 
     def _list_items(self, request: httpx.Request) -> httpx.Response:
@@ -456,6 +461,10 @@ async def test_create_site_from_platform_validates_before_http(
 ) -> None:
     fake = FakeInstance()
     fake.install()
+    # an unknown name is looked up among the importer plugins before it is refused
+    respx.get(f"{BASE}/system/api/v1/plugins/contributions").mock(
+        return_value=ok({"contributions": [], "choices": {}})
+    )
     async with HaxcmsClient(make_settings()) as client:
         with pytest.raises(HaxcmsMcpError) as excinfo:
             await imports_service.create_site_from_platform(client, "site-x", platform, url)
@@ -572,3 +581,94 @@ async def test_list_importers_with_no_importer_enabled_is_an_empty_list() -> Non
         result = await imports_service.list_importers(client)
     assert result.plugin_platform is True
     assert result.plugin_importers == []
+
+
+# --- create_site_from_platform runs the importer plugins offered to MCP -----------------
+
+PLUGIN_CHOICES = {
+    "contributions": [],
+    "choices": {
+        "import.platform": [
+            {
+                "id": "importer-hugo",
+                "title": "Import from Hugo",
+                "input": ["url", "upload"],
+                "uploads": [".zip"],
+            },
+            {
+                "id": "importer-cartridge",
+                "title": "Import a Common Cartridge",
+                "input": ["upload"],
+                "uploads": [".imscc", ".zip"],
+            },
+        ]
+    },
+}
+
+
+def _zip_source(name: str = "field-notes.zip") -> str:
+    # a ZIP local-file header is enough for the upload: the server does the unpacking
+    payload = b"PK\x03\x04" + b"\x00" * 26
+    return f"base64:{name}:{base64.b64encode(payload).decode()}"
+
+
+@respx.mock
+async def test_create_site_from_platform_uploads_to_a_plugin_importer() -> None:
+    fake = FakeInstance()
+    fake.install()
+    respx.get(CONTRIB_URL).mock(return_value=ok(PLUGIN_CHOICES))
+    async with HaxcmsClient(make_settings()) as client:
+        await imports_service.create_site_from_platform(
+            client, "field-notes", "hugo", settings=make_settings(), source=_zip_source()
+        )
+    [platform] = fake.platform_bodies
+    assert platform["path"].endswith("/site/import/importer-hugo")
+    assert 'name="file-upload"; filename="field-notes.zip"' in platform["multipart"]
+    assert 'name="method"' in platform["multipart"]
+    assert fake.create_bodies[0]["build"]["type"] == "importer-hugo import"
+
+
+@respx.mock
+async def test_create_site_from_platform_sends_a_url_to_a_plugin_importer_by_id() -> None:
+    fake = FakeInstance()
+    fake.install()
+    respx.get(CONTRIB_URL).mock(return_value=ok(PLUGIN_CHOICES))
+    async with HaxcmsClient(make_settings()) as client:
+        await imports_service.create_site_from_platform(
+            client, "field-notes", "importer-hugo", "https://example.org/notes.zip"
+        )
+    [platform] = fake.platform_bodies
+    assert platform["path"].endswith("/site/import/importer-hugo")
+    assert platform["repoUrl"] == "https://example.org/notes.zip"
+
+
+@pytest.mark.parametrize(
+    ("platform", "url", "source", "needle"),
+    [
+        # cartridge takes uploads only
+        ("cartridge", "https://example.org/c.imscc", "", "does not take a URL"),
+        # hugo takes .zip only
+        ("hugo", "", "base64:notes.txt:aGk=", "takes .zip files"),
+        # core platforms never take an upload
+        ("wordpress", "", "base64:x.zip:aGk=", "does not take an uploaded file"),
+        ("hugo", "https://example.org/a.zip", "base64:a.zip:aGk=", "not both"),
+        ("myspace", "https://example.org", "", "importer-hugo, importer-cartridge"),
+    ],
+)
+@respx.mock
+async def test_create_site_from_platform_holds_plugin_importers_to_what_they_take(
+    platform: str, url: str, source: str, needle: str
+) -> None:
+    fake = FakeInstance()
+    fake.install()
+    respx.get(CONTRIB_URL).mock(return_value=ok(PLUGIN_CHOICES))
+    async with HaxcmsClient(make_settings()) as client:
+        with pytest.raises(HaxcmsMcpError) as excinfo:
+            await imports_service.create_site_from_platform(
+                client, "site-x", platform, url, settings=make_settings(), source=source
+            )
+    err = excinfo.value
+    assert err.code is ErrorCode.INVALID_ARGUMENT
+    assert needle in f"{err.message} {err.hint or ''}"
+    assert fake.platform_bodies == []
+    assert fake.create_bodies == []

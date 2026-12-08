@@ -1051,7 +1051,7 @@ Create a NEW site whose whole outline comes from a document import.
 
 ## `create_site_from_platform`
 
-Create a NEW site from a remote platform export the SERVER fetches.
+Create a NEW site from a platform export, by URL or by uploading a file.
 
 **Create site from platform** — read-only: no · destructive: no · idempotent: no · open-world: yes
 
@@ -1059,7 +1059,8 @@ Create a NEW site from a remote platform export the SERVER fetches.
 | --- | --- | --- | --- |
 | `name` | string | yes | — |
 | `platform` | string | yes | — |
-| `url` | string | yes | — |
+| `url` | string | no | "" |
+| `source` | string | no | "" |
 | `theme` | string | no | "clean-one" |
 | `description` | string | no | "" |
 | `license` | string \| null | no | null |

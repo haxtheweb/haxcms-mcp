@@ -56,7 +56,7 @@ async def test_server_lists_the_registered_tools() -> None:
     # content tools and the 37 typed block tools (T4.5); Phase 5 the eight files tools
     # (T5.6); Phase 6 the eleven settings tools (T6.4); Phase 7 the three import tools
     # and the twelve generated converters (T7.4/T7.5); Phase 8 the five export tools
-    # (T8.4) — 117 in total.
+    # (T8.4); the five template tools (haxtheweb/issues#3052) — 122 in total.
     assert sorted(by_name) == [
         "add_accent_card",
         "add_audio",
@@ -121,6 +121,7 @@ async def test_server_lists_the_registered_tools() -> None:
         "create_site_from_skeleton",
         "delete_file",
         "delete_page",
+        "delete_template",
         "download_site_skeleton",
         "download_site_zip",
         "duplicate_file",
@@ -137,6 +138,7 @@ async def test_server_lists_the_registered_tools() -> None:
         "get_site",
         "get_site_settings",
         "get_skeleton",
+        "get_template",
         "import_document",
         "list_blocks",
         "list_files",
@@ -146,6 +148,7 @@ async def test_server_lists_the_registered_tools() -> None:
         "list_sites",
         "list_skeletons",
         "list_tags",
+        "list_templates",
         "list_themes",
         "login",
         "logout",
@@ -155,10 +158,12 @@ async def test_server_lists_the_registered_tools() -> None:
         "regenerate_alternate_formats",
         "remove_block",
         "rename_file",
+        "rename_template",
         "reorder_pages",
         "replace_block",
         "restore_page_revision",
         "save_site_as_template",
+        "save_template",
         "search_site",
         "set_allowed_blocks",
         "set_block_text",
@@ -493,6 +498,8 @@ async def test_idempotent_hint_defaults_to_false_for_writes() -> None:
         "set_platform_features",
         "configure_site_git",
         "regenerate_alternate_formats",
+        "rename_template",
+        "delete_template",
     }
     for tool in tools:
         ann = tool.annotations

@@ -86,6 +86,10 @@ A named slot in a Theme (header, sidebarFirst, sidebarSecond, contentTop, conten
 A reusable Site starting structure: a Theme plus a set of pre-titled Pages with placeholder content. Creating a Site from a Skeleton copies that structure.
 _Avoid_: template (HAXcms also uses "save as template", which produces a Skeleton)
 
+**Template**:
+A saved group of Blocks, or a whole Page minus its page details, that authors stamp into Pages from the HAX editor's Templates tab. Kept outside the Manifest: in the Site's `_config` (scope `site`) or at the HAXcms level as My templates (scope `user`).
+_Avoid_: skeleton (a whole Site), stax (the editor's internal name)
+
 **Archive**:
 Moving a Site out of the active list into an archived folder. Reversible on disk, but the API exposes no restore.
 _Avoid_: delete (there is no site delete)

@@ -9,6 +9,11 @@ hand-written from `git log` for the initial release (PLAN T9.6).
 
 ### Added
 
+- Saved Template tools (haxtheweb/issues#3052): `list_templates` and `get_template` (read-only),
+  `save_template` (a group of blocks from `html`, or a whole `page` minus its page details),
+  `rename_template` and `delete_template`, through the `template` entity routes. `scope` is
+  `site` (this Site's `_config`, the default) or `user` (My templates); a host without a per-user
+  folder (HAXiam) refuses `user`, and `list_templates` then lists `site` only.
 - `list_importers` (read-only): the platforms `create_site_from_platform` takes, plus the importer
   plugins a HAXcms instance offers to MCP (`GET plugins/contributions?surface=mcp`), each with what
   it asks for (`input`) and the file types it takes (`uploads`). On a backend without the plugin

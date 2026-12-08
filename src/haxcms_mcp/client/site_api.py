@@ -559,3 +559,75 @@ async def site_markdown(client: HaxcmsClient, site: str) -> str:
     if response.status_code >= 400:
         raise error_from_response(response)
     return response.text
+
+
+# --- templates (haxtheweb/issues#3052) ---------------------------------------------------------
+# Saved templates are `template` records of the jos.index entity routes,
+# /x/api/v1/entities/template[/{key}] (json-outline-schema ENTITIES.md#routes). `scope` rides
+# the query string on every method; a POST/PUT body is the record ({title, order, metadata,
+# content}) and nothing else. A host whose user scope is shared by every user (HAXiam) answers
+# scope=user with 400 reason `scope-not-allowed`.
+
+TEMPLATE_TYPE = "template"
+
+
+def scope_refused(response: Any) -> bool:
+    """True when the host refused the scope itself (400 data.reason scope-not-allowed)."""
+    if response.status_code != 400:
+        return False
+    try:
+        data = response.json().get("data") or {}
+    except ValueError:
+        return False
+    return isinstance(data, dict) and data.get("reason") == "scope-not-allowed"
+
+
+async def list_templates_raw(client: HaxcmsClient, site: str, scope: str) -> Any:
+    """GET entities/template?scope= -> the raw response (callers check scope_refused)."""
+    return await client.call(
+        routes.list_entity_records(site, TEMPLATE_TYPE),
+        params={"scope": scope, "limit": 500},
+        site=site,
+    )
+
+
+async def get_template(client: HaxcmsClient, site: str, scope: str, key: str) -> dict[str, Any]:
+    """GET entities/template/{key}?scope= -> the record with its sanitized `content`."""
+    response = await client.call(
+        routes.get_entity_record(site, TEMPLATE_TYPE, key), params={"scope": scope}, site=site
+    )
+    return unwrap_dict(response)
+
+
+async def create_template(
+    client: HaxcmsClient, site: str, scope: str, record: dict[str, Any]
+) -> dict[str, Any]:
+    """POST entities/template?scope= -> the record as stored (id `template-<uuid>`)."""
+    response = await client.call(
+        routes.create_entity_record(site, TEMPLATE_TYPE),
+        params={"scope": scope},
+        json=record,
+        site=site,
+    )
+    return unwrap_dict(response)
+
+
+async def save_template(
+    client: HaxcmsClient, site: str, scope: str, key: str, record: dict[str, Any]
+) -> dict[str, Any]:
+    """PUT entities/template/{key}?scope= -> the record as stored (replaces it whole)."""
+    response = await client.call(
+        routes.save_entity_record(site, TEMPLATE_TYPE, key),
+        params={"scope": scope},
+        json=record,
+        site=site,
+    )
+    return unwrap_dict(response)
+
+
+async def delete_template(client: HaxcmsClient, site: str, scope: str, key: str) -> dict[str, Any]:
+    """DELETE entities/template/{key}?scope= -> {type, scope, id} (also when nothing was there)."""
+    response = await client.call(
+        routes.delete_entity_record(site, TEMPLATE_TYPE, key), params={"scope": scope}, site=site
+    )
+    return unwrap_dict(response)

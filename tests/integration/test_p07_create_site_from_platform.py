@@ -149,3 +149,70 @@ async def test_list_importers_against_the_live_instance(mcp: McpTestClient) -> N
     assert "html" in result["platforms"]
     assert result["plugin_importers"] == []
     assert isinstance(result["plugin_platform"], bool)
+
+
+# --- importer plugins (haxtheweb/issues#3364) -------------------------------------------
+# hugo-field-notes.zip is the importer-hugo spec case's site (the same fixture haxcms-browser
+# uses), so what comes out is checked against the plugin's own expectations.
+
+HUGO_ZIP = FIXTURES / "hugo-field-notes.zip"
+HUGO_PLUGINS = ("import-frontmatter", "import-source", "importer-hugo")
+
+
+async def _set_plugins(client: HaxcmsClient, enable: bool) -> None:
+    action = "enable" if enable else "disable"
+    for plugin in HUGO_PLUGINS if enable else tuple(reversed(HUGO_PLUGINS)):
+        response = await client.request(
+            "POST", client.sys(f"plugins/{plugin}/{action}"), auth="bearer+user"
+        )
+        assert response.status_code == 200, (plugin, action, response.text)
+
+
+async def test_plugin_importer_runs_from_an_upload(
+    client: HaxcmsClient, mcp: McpTestClient
+) -> None:
+    """An enabled importer plugin shows in list_importers and runs from an uploaded .zip."""
+    before = await mcp.call("list_importers")
+    if not before["plugin_platform"]:
+        pytest.skip("this HAXcms has no plugin platform")
+    await _set_plugins(client, True)
+    created = None
+    try:
+        listed = await mcp.call("list_importers")
+        assert "importer-hugo" in [row["id"] for row in listed["plugin_importers"]]
+        name = f"hugo-{secrets.token_hex(3)}"
+        detail = await mcp.call(
+            "create_site_from_platform", name=name, platform="hugo", source=str(HUGO_ZIP)
+        )
+        created = detail["name"]
+        outline = await mcp.call("get_outline", site=created)
+        titles: set[str] = set()
+        stack = list(outline["outline"])
+        while stack:
+            node = stack.pop()
+            titles.add(node["item"]["title"])
+            stack.extend(node.get("children") or [])
+        assert {"Welcome", "Second Walk"} <= titles
+    finally:
+        if created:
+            await mcp.call("archive_site", site=created)
+        await _set_plugins(client, False)
+
+
+async def test_plugin_importer_refuses_what_it_does_not_take(
+    client: HaxcmsClient, mcp: McpTestClient
+) -> None:
+    before = await mcp.call("list_importers")
+    if not before["plugin_platform"]:
+        pytest.skip("this HAXcms has no plugin platform")
+    await _set_plugins(client, True)
+    try:
+        error = await mcp.call_error(
+            "create_site_from_platform",
+            name=f"hugo-{secrets.token_hex(3)}",
+            platform="hugo",
+            source=str(PAGE_HTML),
+        )
+        assert "takes .zip" in error
+    finally:
+        await _set_plugins(client, False)

@@ -20,8 +20,12 @@ hand-written from `git log` for the initial release (PLAN T9.6).
 - `list_importers` (read-only): the platforms `create_site_from_platform` takes, plus the importer
   plugins a HAXcms instance offers to MCP (`GET plugins/contributions?surface=mcp`), each with what
   it asks for (`input`) and the file types it takes (`uploads`). On a backend without the plugin
-  platform it reports `plugin_platform: false` and lists only the built-in platforms. Plugin
-  importers are listed, not yet runnable through `create_site_from_platform`.
+  platform it reports `plugin_platform: false` and lists only the built-in platforms.
+- `create_site_from_platform` runs importer plugins: `platform` takes a plugin id from
+  `list_importers` (`importer-hugo`, or just `hugo`), and a new `source` argument uploads a file
+  (path, URL or `base64:<name>:<payload>`) for importers that take uploads, such as a Hugo `.zip`
+  or a Common Cartridge `.imscc`. Each plugin is held to the inputs and file types it lists;
+  `url` is now optional, with exactly one of `url` or `source` required.
 
 ### Changed
 

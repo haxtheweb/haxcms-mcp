@@ -290,33 +290,123 @@ async def create_site_from_document(
     )
 
 
+def _plugin_importer_for(importers: list[PluginImporter], platform: str) -> PluginImporter | None:
+    """The importer plugin a platform name picks: its id (importer-hugo) or the id without
+    `importer-` (hugo), the same names HAXcms's site/import/{platform} takes."""
+    name = (platform or "").strip().lower()
+    if not name:
+        return None
+    for want in (name, f"importer-{name}"):
+        for row in importers:
+            if row.id == want:
+                return row
+    return None
+
+
+async def _resolve_platform(
+    client: HaxcmsClient, platform: str
+) -> tuple[str, PluginImporter | None]:
+    """A core platform name, or an importer plugin the instance offers to MCP.
+
+    Core names are checked without any HTTP. Any other name is looked up among the
+    importer plugins (list_importers); one that matches neither is refused with both
+    lists in the hint.
+    """
+    normalized = (platform or "").strip().lower()
+    normalized = PLATFORM_ALIASES.get(normalized, normalized)
+    if normalized in PLATFORMS:
+        return normalized, None
+    listed = await list_importers(client)
+    plugin = _plugin_importer_for(listed.plugin_importers, normalized)
+    if plugin is not None:
+        return plugin.id, plugin
+    offered = [row.id for row in listed.plugin_importers]
+    raise HaxcmsMcpError(
+        ErrorCode.INVALID_ARGUMENT,
+        f"unsupported import platform {platform!r}",
+        hint=(
+            f"supported platforms: {', '.join(PLATFORMS)}"
+            + (f"; importer plugins on this instance: {', '.join(offered)}" if offered else "")
+        ),
+    )
+
+
 async def create_site_from_platform(
     client: HaxcmsClient,
     name: str,
     platform: str,
-    url: str,
+    url: str = "",
     *,
+    settings: Settings | None = None,
+    source: str = "",
     theme: str = sites_service.DEFAULT_THEME,
     description: str = "",
     license: str | None = None,
 ) -> SiteDetail:
-    """Create a NEW site from a remote platform export (POST site/import/{platform}).
+    """Create a NEW site from a platform export (POST site/import/{platform}).
 
-    The server fetches `url` itself (repoUrl mode): its SSRF guard refuses loopback,
-    private, link-local and metadata addresses, so LOCAL HTML cannot be imported this
-    way — use create_site_from_document with the .html file instead. Remote platforms
-    return `files`/`siteFiles` download maps which ride along in `build` for createSite
-    to fetch; `license` defaults to the import's `site.license`, else by-sa.
+    `platform` is a core name (PLATFORMS) or an importer plugin the instance offers to MCP
+    (list_importers), by id or by id without `importer-`. Give `url` for the SERVER to
+    fetch (repoUrl mode: its SSRF guard refuses loopback, private, link-local and metadata
+    addresses), or `source` (a file path, URL or `base64:<name>:<payload>`, resolved here
+    like create_site_from_document) to upload a file, for an importer plugin that takes
+    uploads. An importer plugin is given only the inputs it lists (`input`, `uploads`).
+    The import's `files`/`siteFiles` ride along in `build` for createSite to bring in;
+    `license` defaults to the import's `site.license`, else by-sa. A site made from an
+    uploaded file is named after the file by HAXcms; `name` still decides the folder.
     """
     machine = sites_service.validate_site_name(name)
-    normalized = _validate_platform(platform)
     repo_url = (url or "").strip()
-    if not repo_url:
+    source_ref = (source or "").strip()
+    if repo_url and source_ref:
+        raise HaxcmsMcpError(ErrorCode.INVALID_ARGUMENT, "give url or source, not both")
+    if not repo_url and not source_ref:
         raise HaxcmsMcpError(ErrorCode.INVALID_ARGUMENT, "url must not be empty")
-    try:
-        data = await system_api.import_platform(
-            client, normalized, repo_url=repo_url, method="site"
+    normalized, plugin = await _resolve_platform(client, platform)
+    accepts = (plugin.input or ["url"]) if plugin is not None else None
+    if plugin is not None and repo_url and "url" not in (accepts or []):
+        raise HaxcmsMcpError(
+            ErrorCode.INVALID_ARGUMENT,
+            f"{plugin.id} does not take a URL",
+            hint="give source (a file to upload) instead",
         )
+    if source_ref:
+        if plugin is None or "upload" not in (accepts or []):
+            raise HaxcmsMcpError(
+                ErrorCode.INVALID_ARGUMENT,
+                f"{normalized} does not take an uploaded file",
+                hint=(
+                    "give url instead, or create_site_from_document for a document"
+                    if plugin is None
+                    else "give url instead"
+                ),
+            )
+        if settings is None:
+            raise HaxcmsMcpError(
+                ErrorCode.INVALID_ARGUMENT, "uploading a source needs the server settings"
+            )
+        source_file = await resolve_source(source_ref, settings)
+        uploads = [ext.lower() for ext in (plugin.uploads or [])]
+        lowered = source_file.filename.lower()
+        if uploads and not any(lowered.endswith(ext) for ext in uploads):
+            raise HaxcmsMcpError(
+                ErrorCode.INVALID_ARGUMENT,
+                f"{plugin.id} takes {', '.join(uploads)} files",
+            )
+    try:
+        if source_ref:
+            data = await system_api.import_platform(
+                client,
+                normalized,
+                filename=source_file.filename,
+                content=source_file.data,
+                mimetype=source_file.mimetype,
+                method="site",
+            )
+        else:
+            data = await system_api.import_platform(
+                client, normalized, repo_url=repo_url, method="site"
+            )
     except HaxcmsMcpError as exc:
         if exc.code is ErrorCode.INVALID_ARGUMENT and (
             "SSRF" in exc.message or "fetch" in exc.message.lower()

@@ -106,8 +106,6 @@ async def test_settings_payloads_golden(request: pytest.FixtureRequest) -> None:
                 banner_image="files/banner.png",
                 banner_alt="Banner",
                 banner_link="https://example.invalid",
-                region="sidebarFirst",
-                region_page_ids=["item-2", "item-3"],
             ),
         )
         await site_api.update_seo(

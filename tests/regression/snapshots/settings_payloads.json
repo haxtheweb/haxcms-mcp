@@ -54,10 +54,6 @@
       "manifest": {
         "theme": {
           "manifest-metadata-theme-element": "learn-two-theme",
-          "manifest-metadata-theme-regions-sidebarFirst": [
-            "item-2",
-            "item-3"
-          ],
           "manifest-metadata-theme-variables-cssVariable": "deep-purple",
           "manifest-metadata-theme-variables-icon": "account",
           "manifest-metadata-theme-variables-image": "files/banner.png",

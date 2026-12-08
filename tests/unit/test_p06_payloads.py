@@ -141,15 +141,6 @@ def test_appearance_theme_golden() -> None:
     }
 
 
-def test_appearance_theme_region_key() -> None:
-    theme = build_appearance_theme(region="sidebarFirst", region_page_ids=["item-9", "item-1"])
-    assert theme == {"manifest-metadata-theme-regions-sidebarFirst": ["item-9", "item-1"]}
-    # an empty list clears the region
-    assert build_appearance_theme(region="header", region_page_ids=[]) == {
-        "manifest-metadata-theme-regions-header": []
-    }
-
-
 def test_appearance_theme_only_present_keys() -> None:
     assert build_appearance_theme(icon="apps") == {"manifest-metadata-theme-variables-icon": "apps"}
     assert build_appearance_theme() == {}

@@ -6469,7 +6469,7 @@
       "read_only_hint": false,
       "title": "Set site theme"
     },
-    "description": "Switch the theme element and set appearance variables in ONE call.\n\n`theme` must exist in the live registry (list_themes; hidden themes work with a\nwarning). WARNING: changing the element REPLACES the whole theme block with the\nregistry theme's defaults — palette, accent_color, icon, banner and REGION\nassignments reset — so pass everything you want to keep in the SAME call.\n`accent_color` accepts a bare simple-colors name (`deep-purple`) or the full\n`--simple-colors-default-theme-<color>-7` form; `palette` \"\" removes the palette;\n`banner_image`/`banner_alt`/`banner_link` set the banner variables. Returns the\nfresh settings view (check its `warnings`).",
+    "description": "Switch the theme element and set appearance variables in ONE call.\n\n`theme` must exist in the live registry (list_themes; hidden themes work with a\nwarning). WARNING: changing the element REPLACES the whole theme block with the\nregistry theme's defaults — palette, accent_color, icon and banner reset — so\npass everything you want to keep in the SAME call. Region records (save_region)\nlive outside the theme block and are not touched.\n`accent_color` accepts a bare simple-colors name (`deep-purple`) or the full\n`--simple-colors-default-theme-<color>-7` form; `palette` \"\" removes the palette;\n`banner_image`/`banner_alt`/`banner_link` set the banner variables. Returns the\nfresh settings view (check its `warnings`).",
     "parameters": {
       "additionalProperties": false,
       "properties": {
@@ -6556,46 +6556,6 @@
       },
       "required": [
         "theme"
-      ],
-      "type": "object"
-    }
-  },
-  "set_theme_regions": {
-    "annotations": {
-      "destructive_hint": true,
-      "idempotent_hint": true,
-      "open_world_hint": false,
-      "read_only_hint": false,
-      "title": "Set theme regions"
-    },
-    "description": "RETIRED: always fails UNSUPPORTED. Use save_region / list_regions.\n\nTheme regions are no longer lists of pages (haxtheweb/issues#3408): they hold Region\nrecords, content shown everywhere, on one page, or on a page and its children. HAXcms\nignores page lists sent to the appearance save, so this tool refuses rather than\nreport a change that never happened.",
-    "parameters": {
-      "additionalProperties": false,
-      "properties": {
-        "page_ids": {
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
-        },
-        "region": {
-          "type": "string"
-        },
-        "site": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null
-        }
-      },
-      "required": [
-        "region",
-        "page_ids"
       ],
       "type": "object"
     }

@@ -25,9 +25,8 @@ hand-written from `git log` for the initial release (PLAN T9.6).
 
 ### Changed
 
-- `set_theme_regions` now fails UNSUPPORTED: HAXcms retired page-list regions and ignores them
-  on the appearance save, so the tool would have reported a change that never happened. Use
-  `save_region`.
+- Removed `set_theme_regions` (breaking): HAXcms retired page-list regions and ignores them on
+  the appearance save, so the tool reported changes that never happened. Use `save_region`.
 - Vendored HAXcms specs re-synced from haxcms-nodejs `main` (91aec6a62): the retired
   `/x/api/v1/regions` routes are gone, and templates carry `templateType`.
 - The release workflow publishes `server.json` to the official MCP Registry after PyPI, with

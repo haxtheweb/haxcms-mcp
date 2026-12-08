@@ -152,14 +152,11 @@ def build_appearance_theme(
     banner_image: str | None = None,
     banner_alt: str | None = None,
     banner_link: str | None = None,
-    region: str | None = None,
-    region_page_ids: list[str] | None = None,
 ) -> dict[str, Any]:
     """The `manifest.theme` block of PATCH site/appearance — ONLY the 14 allowed keys.
 
     `accent_color` is the bare color name (normalize_accent_color); the server stores it as
     `--simple-colors-default-theme-<color>-7`. `palette` "" deletes the key server-side.
-    A `region` carries its resolved page-id array (empty list clears the region).
     """
     theme: dict[str, Any] = {}
     if element is not None:
@@ -176,8 +173,6 @@ def build_appearance_theme(
         theme["manifest-metadata-theme-variables-imageAlt"] = banner_alt
     if banner_link is not None:
         theme["manifest-metadata-theme-variables-imageLink"] = banner_link
-    if region is not None:
-        theme[f"manifest-metadata-theme-regions-{region}"] = list(region_page_ids or [])
     return theme
 
 
@@ -431,24 +426,6 @@ async def set_site_theme(
     return settings
 
 
-async def set_theme_regions(
-    client: HaxcmsClient, site: str, region: str, page_ids: list[str]
-) -> SiteSettings:
-    """Retired upstream (haxtheweb/issues#3408): HAXcms no longer writes page lists into
-    `metadata.theme.regions`. The appearance save still accepts those fields and ignores them,
-    so sending them would report success while changing nothing. Fail UNSUPPORTED instead and
-    point at Region records."""
-    validate_region(region)
-    raise HaxcmsMcpError(
-        ErrorCode.UNSUPPORTED,
-        "theme regions are no longer lists of pages; HAXcms ignores this write",
-        hint=(
-            "place content in a region with save_region (visibility everywhere, page or "
-            "pageAndChildren); list_regions shows what a region holds"
-        ),
-    )
-
-
 async def update_seo_settings(
     client: HaxcmsClient,
     site: str,
@@ -569,7 +546,7 @@ async def set_platform_features(
         )
     if requested.get("themeManifest") is False:
         warnings.append(
-            "themeManifest=False makes set_site_theme/set_theme_regions return FEATURE_DISABLED "
+            "themeManifest=False makes set_site_theme return FEATURE_DISABLED "
             "until it is re-enabled"
         )
     if requested.get("seoManifest") is False:

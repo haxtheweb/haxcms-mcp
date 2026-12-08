@@ -1,7 +1,7 @@
 """Site settings tools (PLAN Phase 6 T6.4).
 
 Read the full settings view (public site.json manifest) and write the settings groups
-HAXcms NodeJS 26.8.1 exposes: site info, author, theme, regions, SEO, editor audience,
+HAXcms NodeJS 26.8.1 exposes: site info, author, theme, SEO, editor audience,
 allowed blocks, platform feature flags, alternative formats. All mutations are bearer +
 site token; each upstream route has its own feature gate (a disabled gate surfaces as
 FEATURE_DISABLED). `configure_site_git` documents the UNSUPPORTED git publishing block.
@@ -21,7 +21,7 @@ from haxcms_mcp.tools._common import resolve_site, tool_annotations
 
 
 def register_settings_tools(mcp: FastMCP, settings: Settings, client: HaxcmsClient) -> None:
-    """Register the eleven Phase 6 settings tools on the FastMCP app."""
+    """Register the ten settings tools (regions moved to tools/regions.py) on the FastMCP app."""
 
     @mcp.tool(annotations=tool_annotations("Get site settings", read_only=True))
     async def get_site_settings(site: str | None = None) -> dict[str, Any]:
@@ -124,8 +124,9 @@ def register_settings_tools(mcp: FastMCP, settings: Settings, client: HaxcmsClie
 
         `theme` must exist in the live registry (list_themes; hidden themes work with a
         warning). WARNING: changing the element REPLACES the whole theme block with the
-        registry theme's defaults — palette, accent_color, icon, banner and REGION
-        assignments reset — so pass everything you want to keep in the SAME call.
+        registry theme's defaults — palette, accent_color, icon and banner reset — so
+        pass everything you want to keep in the SAME call. Region records (save_region)
+        live outside the theme block and are not touched.
         `accent_color` accepts a bare simple-colors name (`deep-purple`) or the full
         `--simple-colors-default-theme-<color>-7` form; `palette` "" removes the palette;
         `banner_image`/`banner_alt`/`banner_link` set the banner variables. Returns the
@@ -143,23 +144,6 @@ def register_settings_tools(mcp: FastMCP, settings: Settings, client: HaxcmsClie
             banner_alt=banner_alt,
             banner_link=banner_link,
         )
-        return dump_model(result)
-
-    @mcp.tool(annotations=tool_annotations("Set theme regions", destructive=True, idempotent=True))
-    async def set_theme_regions(
-        region: str,
-        page_ids: list[str],
-        site: str | None = None,
-    ) -> dict[str, Any]:
-        """RETIRED: always fails UNSUPPORTED. Use save_region / list_regions.
-
-        Theme regions are no longer lists of pages (haxtheweb/issues#3408): they hold Region
-        records, content shown everywhere, on one page, or on a page and its children. HAXcms
-        ignores page lists sent to the appearance save, so this tool refuses rather than
-        report a change that never happened.
-        """
-        name = resolve_site(site, settings.default_site)
-        result = await settings_service.set_theme_regions(client, name, region, page_ids)
         return dump_model(result)
 
     @mcp.tool(

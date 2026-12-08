@@ -57,7 +57,7 @@ async def test_server_lists_the_registered_tools() -> None:
     # (T5.6); Phase 6 the eleven settings tools (T6.4); Phase 7 the three import tools
     # and the twelve generated converters (T7.4/T7.5); Phase 8 the five export tools
     # (T8.4); the five template tools (haxtheweb/issues#3052) and four region record tools
-    # (haxtheweb/issues#3408) — 126 in total.
+    # (haxtheweb/issues#3408) minus the retired set_theme_regions — 125 in total.
     assert sorted(by_name) == [
         "add_accent_card",
         "add_audio",
@@ -177,7 +177,6 @@ async def test_server_lists_the_registered_tools() -> None:
         "set_page_parent",
         "set_platform_features",
         "set_site_theme",
-        "set_theme_regions",
         "transform_file",
         "update_author_info",
         "update_block",
@@ -410,7 +409,6 @@ async def test_settings_tool_annotations() -> None:
         "update_site_info",
         "update_author_info",
         "set_site_theme",
-        "set_theme_regions",
         "update_seo_settings",
         "set_editor_audience",
         "set_allowed_blocks",
@@ -496,7 +494,6 @@ async def test_idempotent_hint_defaults_to_false_for_writes() -> None:
         "update_site_info",
         "update_author_info",
         "set_site_theme",
-        "set_theme_regions",
         "update_seo_settings",
         "set_editor_audience",
         "set_allowed_blocks",

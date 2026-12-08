@@ -242,25 +242,6 @@ async def test_set_site_theme_hidden_warns() -> None:
     assert any("hidden" in warning for warning in settings.warnings)
 
 
-# --- set_theme_regions ----------------------------------------------------------------------------
-
-
-async def test_set_theme_regions_is_retired() -> None:
-    """Page-list regions are retired upstream (haxtheweb/issues#3408): HAXcms ignores them,
-    so the tool refuses instead of reporting a change that never happened."""
-    with pytest.raises(HaxcmsMcpError) as excinfo:
-        await settings_service.set_theme_regions(None, "demo", "sidebarFirst", ["home"])  # type: ignore[arg-type]
-    assert excinfo.value.code is ErrorCode.UNSUPPORTED
-    assert "save_region" in (excinfo.value.hint or "")
-
-
-async def test_set_theme_regions_validates_region_before_http() -> None:
-    with pytest.raises(HaxcmsMcpError) as excinfo:
-        await settings_service.set_theme_regions(None, "demo", "sidebar-first", [])  # type: ignore[arg-type]
-    assert excinfo.value.code is ErrorCode.INVALID_ARGUMENT
-    assert "sidebarFirst" in (excinfo.value.hint or "")
-
-
 # --- update_seo_settings -------------------------------------------------------------------------
 
 

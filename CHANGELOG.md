@@ -17,6 +17,11 @@ hand-written from `git log` for the initial release (PLAN T9.6).
 
 ### Changed
 
+- The release workflow publishes `server.json` to the official MCP Registry after PyPI, with
+  GitHub OIDC and no stored token. A `registry-only` mode republishes the entry for a version
+  already on PyPI.
+- README install commands use the PyPI package (`uvx haxcms-mcp`); installing from git stays
+  the way to get the latest `main`.
 - Vendored HAXcms specs synced from haxcms-nodejs `main` (948a6466), which now carries the plugin
   platform routes (`plugins/contributions` and the rest).
 - Vendored HAXcms specs re-synced from haxcms-nodejs `main` (7c8048fd): the entity record routes
@@ -26,6 +31,8 @@ hand-written from `git log` for the initial release (PLAN T9.6).
 
 ### Fixed
 
+- `haxcms-mcp --version`, `server_info` and the MCP handshake report the installed package
+  version. They said 0.1.0 (a placeholder) and, in the handshake, FastMCP's own 4.2.7.
 - `server.json` (the MCP registry entry) carries 26.12.0; the 26.12.0 release bumped `pyproject.toml` but left it at 26.11.0.
 
 ## [26.12.0] - 2026-12-04

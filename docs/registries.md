@@ -1,7 +1,8 @@
 # Listing haxcms-mcp in MCP registries
 
 Agents and their users find MCP servers through registries. This page says what a listing needs
-and what is still missing. Publishing to PyPI has a manual workflow; the registry entry does not.
+and how a release reaches it. One manual workflow publishes the package to PyPI and then the
+registry entry.
 
 ## What is in the repository
 
@@ -17,33 +18,37 @@ and what is still missing. Publishing to PyPI has a manual workflow; the registr
 <https://registry.modelcontextprotocol.io> stores metadata only; the installable package has to
 be somewhere it can check. For a Python server that is PyPI.
 
-1. **Publish the package to PyPI as `haxcms-mcp`.** It is not there yet (the name was free on
-   2026-11-14). [`.github/workflows/release.yml`](../.github/workflows/release.yml) does it with
-   PyPI trusted publishing, so no token is stored. It runs only by hand:
-   1. Once, on PyPI: add a pending publisher with owner `haxtheweb`, repository `haxcms-mcp`,
-      workflow `release.yml`, environment `pypi`. Until then the workflow's publish step fails
-      and nothing is uploaded.
-   2. Optionally, in GitHub (Settings > Environments > `pypi`), add required reviewers so a
-      publish waits for approval.
-   3. Make sure `pyproject.toml` and both versions in `server.json` hold the new version, then
-      run **Release to PyPI** from the Actions tab and type that version. The workflow refuses
-      if the three disagree, runs lint and unit tests, builds, checks that the package README
-      carries the `mcp-name` line, and publishes.
+haxcms-mcp is listed as
+[`io.github.haxtheweb/haxcms-mcp`](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.haxtheweb/haxcms-mcp)
+and published to PyPI as [`haxcms-mcp`](https://pypi.org/project/haxcms-mcp/) (first release
+26.12.0).
 
-   PyPI never lets a version be replaced: a fix after publishing needs a new version number.
-   Tags and GitHub Releases (including the HAX ubiquity tags) do not trigger this workflow.
-2. **Set the version** in `server.json` (both places) to the version just published.
-3. **Publish the entry** with the registry's CLI:
+### Releasing
 
-   ```bash
-   mcp-publisher login github      # the io.github.haxtheweb/ namespace needs a member of the org
-   mcp-publisher publish
-   ```
+[`.github/workflows/release.yml`](../.github/workflows/release.yml) runs only by hand, from the
+Actions tab. Tags and GitHub Releases (including the HAX ubiquity tags) do not trigger it.
 
-   In GitHub Actions, `mcp-publisher login github-oidc` does the same with no secret, from a job
-   with `id-token: write`.
+1. Make sure `pyproject.toml` and both versions in `server.json` hold the new version.
+2. Run **Release to PyPI and the MCP Registry**, type that version and leave *What to publish* on
+   `pypi-and-registry`. The workflow refuses if the three versions disagree, runs lint and unit
+   tests, builds, and checks that the package README carries the `mcp-name` line.
+3. Approve the `pypi` deployment when the run pauses (Settings > Environments > `pypi` lists the
+   reviewers). The package goes to PyPI with trusted publishing.
+4. The registry job then waits until PyPI serves the version, logs in with GitHub OIDC and
+   publishes `server.json`. No token is stored for either step.
 
-Until step 1 is done the install commands in the README (from git) are the way in.
+PyPI never lets a version be replaced: a fix after publishing needs a new version number. If the
+registry step fails after PyPI succeeded, run the workflow again with the same version and
+*What to publish* set to `registry-only`; it skips PyPI and only republishes `server.json`.
+
+### Setup this depends on
+
+- A PyPI trusted publisher for owner `haxtheweb`, repository `haxcms-mcp`, workflow
+  `release.yml`, environment `pypi`. It is bound to the file name: renaming `release.yml`
+  breaks publishing.
+- The registry grants `io.github.haxtheweb/*` to GitHub Actions runs in the haxtheweb org. By
+  hand, `mcp-publisher login github` only covers your personal namespace; an org Owner can use
+  `mcp-publisher login github --token <classic PAT with read:org>` instead.
 
 ## Other directories
 

@@ -31,6 +31,12 @@ uv run pytest -m unit
 HAXCMS_MCP_TEST_HAXCMS_DIR=../haxcms-nodejs uv run pytest -m "integration or functional"
 ```
 
+## Releases
+
+- Published to PyPI as [`haxcms-mcp`](https://pypi.org/project/haxcms-mcp/) and listed in the official MCP Registry as `io.github.haxtheweb/haxcms-mcp` ([`server.json`](server.json)).
+- The ubiquity release bumps `pyproject.toml`, `server.json` and the generated docs together; a maintainer then runs [`.github/workflows/release.yml`](.github/workflows/release.yml) by hand, which publishes to PyPI and then the registry. Never publish from a branch or by hand. [`docs/registries.md`](docs/registries.md) has the details.
+- Don't hard-code a version anywhere: `__version__` comes from the installed package, and the release workflow refuses when `pyproject.toml` and `server.json` disagree.
+
 ## Pull requests
 
 - [Conventional Commits](https://www.conventionalcommits.org/); add a line under `## [Unreleased]` in `CHANGELOG.md` for user-visible changes.

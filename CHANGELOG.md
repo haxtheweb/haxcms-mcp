@@ -9,6 +9,10 @@ hand-written from `git log` for the initial release (PLAN T9.6).
 
 ### Added
 
+- `update_author_info` takes `attribution` (opt in to credit when the site is remixed;
+  haxtheweb/issues#2743) and `get_site_settings` reports it. HAXcms keeps it on while the site
+  holds a lineage. Specs re-synced from haxcms-nodejs main (`setAttribution`, listSites
+  `status.remixedFrom`).
 - Every HAXcms call sends `X-HAX-Client: haxcms-mcp/<version>` beside `X-HAX-Actor`, so HAXcms
   traces name haxcms-mcp as the client a transaction came from (haxcms-plugins spec/06, Traces,
   "Where it came from"; haxtheweb/issues#3486). HAXcms records it only on traces; it changes
@@ -39,10 +43,10 @@ hand-written from `git log` for the initial release (PLAN T9.6).
 
 ### Changed
 
-- Vendored HAXcms specs re-synced to haxcms-nodejs main (d36490e21): attribution on author
-  settings (`setAttribution`, 409 while a site holds a lineage) and `config` / `lineage` on an
-  imported site's `build` (haxtheweb/issues#2743). No tool changes; this clears the live spec
-  compatibility check that failed on main.
+- Vendored HAXcms specs re-synced to haxcms-nodejs main (37b74bf44): the template routes
+  `useTemplate` and `carryTemplateFiles` (client routes generated; no tools yet) and the remixed
+  badge's spec text (haxtheweb/issues#2743). This clears the live spec compatibility check that
+  failed on main.
 - `elmsln` is no longer a core platform: HAXcms moved ELMS:LN import into the `importer-elmsln` plugin
   (haxtheweb/issues#3364). `create_site_from_platform` with `elmsln` reaches that plugin when it is
   enabled, and still sends `elmsln` to an older HAXcms that converts it itself; `list_importers` no

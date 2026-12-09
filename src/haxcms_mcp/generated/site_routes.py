@@ -246,6 +246,26 @@ def create_entity_record(site: str, type: str) -> Route:
     )
 
 
+def carry_template_files(site: str, key: str) -> Route:
+    """POST /x/api/v1/templates/{key}/files"""
+    return Route(
+        "carryTemplateFiles",
+        "POST",
+        f"/_sites/{q(site)}/x/api/v1/templates/{q(key)}/files",
+        "bearer+site",
+    )
+
+
+def use_template(site: str, key: str) -> Route:
+    """POST /x/api/v1/templates/{key}/use"""
+    return Route(
+        "useTemplate",
+        "POST",
+        f"/_sites/{q(site)}/x/api/v1/templates/{q(key)}/use",
+        "bearer+site",
+    )
+
+
 def get_entity_record(site: str, type: str, key: str) -> Route:
     """GET /x/api/v1/entities/{type}/{key}"""
     return Route(
@@ -902,6 +922,8 @@ OPERATIONS: dict[str, tuple[str, str, str]] = {
     "saveLineage": ("PUT", "/_sites/{site}/x/api/v1/lineage", "bearer+site"),
     "listEntityRecords": ("GET", "/_sites/{site}/x/api/v1/entities/{type}", "bearer+site"),
     "createEntityRecord": ("POST", "/_sites/{site}/x/api/v1/entities/{type}", "bearer+site"),
+    "carryTemplateFiles": ("POST", "/_sites/{site}/x/api/v1/templates/{key}/files", "bearer+site"),
+    "useTemplate": ("POST", "/_sites/{site}/x/api/v1/templates/{key}/use", "bearer+site"),
     "getEntityRecord": ("GET", "/_sites/{site}/x/api/v1/entities/{type}/{key}", "bearer+site"),
     "saveEntityRecord": ("PUT", "/_sites/{site}/x/api/v1/entities/{type}/{key}", "bearer+site"),
     "deleteEntityRecord": (

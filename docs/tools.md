@@ -1815,6 +1815,7 @@ Update the author block; returns the fresh settings view.
 | Parameter | Type | Required | Default |
 | --- | --- | --- | --- |
 | `license` | string \| null | no | null |
+| `attribution` | boolean \| null | no | null |
 | `name` | string \| null | no | null |
 | `email` | string \| null | no | null |
 | `image` | string \| null | no | null |

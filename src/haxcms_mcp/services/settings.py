@@ -114,6 +114,7 @@ def build_seo_fields(
 def build_author_fields(
     *,
     license: str | None = None,
+    attribution: bool | None = None,
     name: str | None = None,
     email: str | None = None,
     image: str | None = None,
@@ -126,6 +127,8 @@ def build_author_fields(
     fields: dict[str, Any] = {}
     if license is not None:
         fields["license"] = license
+    if attribution is not None:
+        fields["attribution"] = bool(attribution)
     if name is not None:
         fields["name"] = name
     if email is not None:
@@ -337,6 +340,7 @@ async def update_author_info(
     site: str,
     *,
     license: str | None = None,
+    attribution: bool | None = None,
     name: str | None = None,
     email: str | None = None,
     image: str | None = None,
@@ -349,9 +353,12 @@ async def update_author_info(
 
     `license` writes the top-level manifest license; empty strings clear fields. The
     upstream website2/socialLink2 keys are intentionally not exposed (PLAN scope).
+    `attribution` opts the site in or out of credit when remixed; the server keeps it on
+    while the site holds a lineage (haxtheweb/issues#2743).
     """
     _require_fields(
         license=license,
+        attribution=attribution,
         name=name,
         email=email,
         image=image,
@@ -362,6 +369,7 @@ async def update_author_info(
     )
     author = build_author_fields(
         license=license,
+        attribution=attribution,
         name=name,
         email=email,
         image=image,

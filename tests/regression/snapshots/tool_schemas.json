@@ -4889,7 +4889,7 @@
       "read_only_hint": true,
       "title": "Get site settings"
     },
-    "description": "Read the site's full settings view (parsed from the public site.json manifest).\n\nReturns: identity (`id`, `name`, `title`, `description`, `license`, `domain`,\n`tags`, `logo`, `home_page_id`, `updated`), `sw`/`force_upgrade`, the `theme`\nblock (`element`, `css_variable`, `palette`, `icon`, banner image fields, raw\n`regions`), the `seo` block (`lang`, `ga_id`, `private`, `canonical`, `pathauto`,\n`publish_pages_on`), the `author` block, the `platform` block (`audience`,\n`allowed_blocks` — null means unrestricted — and the 21 `features` flags), and\nthe read-only `git` block (`vendor`, `branch`, `auto_push`, `url`). Unknown\nupstream keys are preserved as extras on each block; `warnings` collects anything\nnoteworthy. This is the ONLY complete settings read — use it before and after\nany settings change.",
+    "description": "Read the site's full settings view (parsed from the public site.json manifest).\n\nReturns: identity (`id`, `name`, `title`, `description`, `license`, `attribution`,\n`domain`,\n`tags`, `logo`, `home_page_id`, `updated`), `sw`/`force_upgrade`, the `theme`\nblock (`element`, `css_variable`, `palette`, `icon`, banner image fields, raw\n`regions`), the `seo` block (`lang`, `ga_id`, `private`, `canonical`, `pathauto`,\n`publish_pages_on`), the `author` block, the `platform` block (`audience`,\n`allowed_blocks` — null means unrestricted — and the 21 `features` flags), and\nthe read-only `git` block (`vendor`, `branch`, `auto_push`, `url`). Unknown\nupstream keys are preserved as extras on each block; `warnings` collects anything\nnoteworthy. This is the ONLY complete settings read — use it before and after\nany settings change.",
     "parameters": {
       "additionalProperties": false,
       "properties": {
@@ -6754,10 +6754,21 @@
       "read_only_hint": false,
       "title": "Update author info"
     },
-    "description": "Update the author block; returns the fresh settings view.\n\nOnly the fields passed are written. `license` is a Creative Commons identifier\n(e.g. `by-sa`, `by-nc`) and lands on the TOP-LEVEL manifest license (shared with\nthe site license). `image` is a path/URL. At least one field is required.",
+    "description": "Update the author block; returns the fresh settings view.\n\nOnly the fields passed are written. `license` is a Creative Commons identifier\n(e.g. `by-sa`, `by-nc`) and lands on the TOP-LEVEL manifest license (shared with\nthe site license). `attribution` (opt in, off by default) asks for credit when\nthe site is remixed: remixes keep who made it and its license. While the site\nholds a lineage (it is itself a remix) the server keeps it on whatever is sent;\n`get_site_settings` reports the value in effect. `image` is a path/URL. At least\none field is required.",
     "parameters": {
       "additionalProperties": false,
       "properties": {
+        "attribution": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "email": {
           "anyOf": [
             {

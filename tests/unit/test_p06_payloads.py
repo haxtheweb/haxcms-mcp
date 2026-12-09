@@ -115,6 +115,7 @@ def test_author_fields_golden() -> None:
         "socialLink": "https://s.invalid",
     }
     assert build_author_fields(name="A") == {"name": "A"}
+    assert build_author_fields(attribution=True) == {"attribution": True}
 
 
 # --- appearance theme block -----------------------------------------------------------------

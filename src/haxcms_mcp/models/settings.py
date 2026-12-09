@@ -144,6 +144,7 @@ class SeoSettings(BaseModel):
             "publishPagesOn",
             "sw",
             "forceUpgrade",
+            "attribution",
         }
         extras = {key: value for key, value in settings.items() if key not in handled}
         description = manifest.get("description")
@@ -303,6 +304,9 @@ class SiteSettings(BaseModel):
     title: str = ""
     description: str = ""
     license: str | None = None
+    # opt in to credit when remixed (metadata.site.settings.attribution,
+    # haxtheweb/issues#2743); always true while the site holds a lineage
+    attribution: bool | None = None
     domain: str | None = None
     tags: list[str] | None = None
     logo: str | None = None
@@ -344,6 +348,7 @@ class SiteSettings(BaseModel):
             title=str(manifest.get("title") or ""),
             description=str(manifest.get("description") or ""),
             license=manifest.get("license"),
+            attribution=_flag(settings.get("attribution")),
             domain=site_meta.get("domain"),
             tags=[str(tag) for tag in tags] if isinstance(tags, list) else None,
             logo=site_meta.get("logo"),

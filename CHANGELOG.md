@@ -9,6 +9,10 @@ hand-written from `git log` for the initial release (PLAN T9.6).
 
 ### Added
 
+- `update_author_info` takes `attribution` (opt in to credit when the site is remixed;
+  haxtheweb/issues#2743) and `get_site_settings` reports it. HAXcms keeps it on while the site
+  holds a lineage. Specs re-synced from haxcms-nodejs main (`setAttribution`, listSites
+  `status.remixedFrom`).
 - Every HAXcms call sends `X-HAX-Client: haxcms-mcp/<version>` beside `X-HAX-Actor`, so HAXcms
   traces name haxcms-mcp as the client a transaction came from (haxcms-plugins spec/06, Traces,
   "Where it came from"; haxtheweb/issues#3486). HAXcms records it only on traces; it changes

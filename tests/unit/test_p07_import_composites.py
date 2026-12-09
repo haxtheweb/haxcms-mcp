@@ -672,3 +672,56 @@ async def test_create_site_from_platform_holds_plugin_importers_to_what_they_tak
     assert needle in f"{err.message} {err.hint or ''}"
     assert fake.platform_bodies == []
     assert fake.create_bodies == []
+
+
+@pytest.mark.parametrize(
+    ("contributions", "expected_path"),
+    [
+        # a HAXcms with the plugin: elmsln is importer-elmsln
+        (
+            {
+                "contributions": [],
+                "choices": {
+                    "import.platform": [
+                        {"id": "importer-elmsln", "title": "Import from ELMS:LN", "input": ["url"]}
+                    ]
+                },
+            },
+            "/site/import/importer-elmsln",
+        ),
+        # an older HAXcms, which still converts ELMS:LN itself: the name goes as it is
+        (None, "/site/import/elmsln"),
+    ],
+)
+@respx.mock
+async def test_elmsln_is_the_plugin_where_there_is_one(
+    contributions: dict[str, Any] | None, expected_path: str
+) -> None:
+    fake = FakeInstance()
+    fake.install()
+    if contributions is None:
+        respx.get(CONTRIB_URL).mock(
+            return_value=httpx.Response(404, json={"status": 404, "message": "Not Found"})
+        )
+    else:
+        respx.get(CONTRIB_URL).mock(return_value=ok(contributions))
+    async with HaxcmsClient(make_settings()) as client:
+        await imports_service.create_site_from_platform(
+            client, "bio101", "elmsln", "https://courses.example.edu/sites/bio101"
+        )
+    [platform] = fake.platform_bodies
+    assert platform["path"].endswith(expected_path)
+
+
+@respx.mock
+async def test_elmsln_with_the_plugin_platform_but_the_plugin_off_is_refused() -> None:
+    fake = FakeInstance()
+    fake.install()
+    respx.get(CONTRIB_URL).mock(return_value=ok({"contributions": [], "choices": {}}))
+    async with HaxcmsClient(make_settings()) as client:
+        with pytest.raises(HaxcmsMcpError) as excinfo:
+            await imports_service.create_site_from_platform(
+                client, "bio101", "elmsln", "https://courses.example.edu/sites/bio101"
+            )
+    assert "unsupported import platform" in excinfo.value.message
+    assert fake.platform_bodies == []

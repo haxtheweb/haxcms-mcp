@@ -105,9 +105,10 @@ def register_import_tools(mcp: FastMCP, settings: Settings, client: HaxcmsClient
         """Create a NEW site from a platform export, by URL or by uploading a file.
 
         `platform` is a core platform (haxcms, html, pressbooks, gitbook, notion, wordpress,
-        elmsln, drupal, plone, openstax, vitepress, quarto) or an importer plugin from
+        drupal, plone, openstax, vitepress, quarto) or an importer plugin from
         list_importers `plugin_importers`, by its id (importer-hugo) or the id without
-        `importer-` (hugo). Give exactly one of:
+        `importer-` (hugo). ELMS:LN is the importer-elmsln plugin: `elmsln` reaches it once
+        it is enabled. Give exactly one of:
         - `url`: the export's public URL (repoUrl), which the HAXcms server downloads, so it
           must be publicly reachable: the server's SSRF guard refuses loopback, private,
           link-local and metadata addresses (INVALID_ARGUMENT). Core platforms take only

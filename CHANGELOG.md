@@ -29,6 +29,11 @@ hand-written from `git log` for the initial release (PLAN T9.6).
 
 ### Changed
 
+- `elmsln` is no longer a core platform: HAXcms moved ELMS:LN import into the `importer-elmsln` plugin
+  (haxtheweb/issues#3364). `create_site_from_platform` with `elmsln` reaches that plugin when it is
+  enabled, and still sends `elmsln` to an older HAXcms that converts it itself; `list_importers` no
+  longer lists it among the built-in platforms.
+
 - `set_theme_regions` now fails UNSUPPORTED: HAXcms retired page-list regions and ignores them
   on the appearance save, so the tool would have reported a change that never happened. Use
   `save_region`.

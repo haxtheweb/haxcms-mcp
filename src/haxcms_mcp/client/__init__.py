@@ -16,6 +16,7 @@ from typing import TYPE_CHECKING, Any, Literal
 
 import httpx
 
+from haxcms_mcp import __version__
 from haxcms_mcp.client.auth import AuthManager
 from haxcms_mcp.client.budget import OutboundBudget
 from haxcms_mcp.client.envelope import error_from_response, is_invalid_bearer, unwrap, unwrap_full
@@ -34,7 +35,10 @@ if TYPE_CHECKING:
 # ("[A:updateItem:x9r1] ..."). Every call this server makes is on behalf of an agent, so
 # it says so; without the header HAXcms records the change as made by a human. The
 # header is informational only and never changes what HAXcms allows.
-ACTOR_HEADERS = {"X-HAX-Actor": "agent"}
+# X-HAX-Client names this server on HAXcms traces (haxcms-plugins spec/06, Traces, "Where it
+# came from"), so a trace or bug report shows a call came through haxcms-mcp. Like the actor,
+# it is a claim HAXcms records, never a credential.
+ACTOR_HEADERS = {"X-HAX-Actor": "agent", "X-HAX-Client": f"haxcms-mcp/{__version__}"}
 
 logger = get_logger(__name__)
 

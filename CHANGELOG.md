@@ -9,6 +9,10 @@ hand-written from `git log` for the initial release (PLAN T9.6).
 
 ### Added
 
+- Every HAXcms call sends `X-HAX-Client: haxcms-mcp/<version>` beside `X-HAX-Actor`, so HAXcms
+  traces name haxcms-mcp as the client a transaction came from (haxcms-plugins spec/06, Traces,
+  "Where it came from"; haxtheweb/issues#3486). HAXcms records it only on traces; it changes
+  nothing a call may do.
 - Theme settings tools (haxtheweb/issues#3467): `get_theme_settings` (read-only: the theme's
   settings form and the values in effect, the Site's own theme by default) and
   `save_theme_settings` (only the settings to change; null or "" puts one back to its default),

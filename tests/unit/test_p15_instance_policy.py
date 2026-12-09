@@ -212,3 +212,16 @@ async def test_every_request_identifies_the_server_as_an_agent() -> None:
             )
             await client.request("GET", client.sys("sites"))
     assert route.calls.last.request.headers["x-hax-actor"] == "agent"
+
+
+async def test_every_request_names_the_server_as_the_client() -> None:
+    """HAXcms traces name the client (haxcms-plugins spec/06): haxcms-mcp/<version>."""
+    from haxcms_mcp import __version__
+
+    async with HaxcmsClient(Settings(base_url=BASE, no_auth=True)) as client:
+        with respx.mock(base_url=BASE) as router:
+            route = router.get("/system/api/v1/sites").mock(
+                return_value=httpx.Response(200, json={"status": 200, "data": []})
+            )
+            await client.request("GET", client.sys("sites"))
+    assert route.calls.last.request.headers["x-hax-client"] == f"haxcms-mcp/{__version__}"

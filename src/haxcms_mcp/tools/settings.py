@@ -27,7 +27,8 @@ def register_settings_tools(mcp: FastMCP, settings: Settings, client: HaxcmsClie
     async def get_site_settings(site: str | None = None) -> dict[str, Any]:
         """Read the site's full settings view (parsed from the public site.json manifest).
 
-        Returns: identity (`id`, `name`, `title`, `description`, `license`, `domain`,
+        Returns: identity (`id`, `name`, `title`, `description`, `license`, `attribution`,
+        `domain`,
         `tags`, `logo`, `home_page_id`, `updated`), `sw`/`force_upgrade`, the `theme`
         block (`element`, `css_variable`, `palette`, `icon`, banner image fields, raw
         `regions`), the `seo` block (`lang`, `ga_id`, `private`, `canonical`, `pathauto`,
@@ -77,6 +78,7 @@ def register_settings_tools(mcp: FastMCP, settings: Settings, client: HaxcmsClie
     @mcp.tool(annotations=tool_annotations("Update author info", destructive=True, idempotent=True))
     async def update_author_info(
         license: str | None = None,
+        attribution: bool | None = None,
         name: str | None = None,
         email: str | None = None,
         image: str | None = None,
@@ -90,7 +92,11 @@ def register_settings_tools(mcp: FastMCP, settings: Settings, client: HaxcmsClie
 
         Only the fields passed are written. `license` is a Creative Commons identifier
         (e.g. `by-sa`, `by-nc`) and lands on the TOP-LEVEL manifest license (shared with
-        the site license). `image` is a path/URL. At least one field is required.
+        the site license). `attribution` (opt in, off by default) asks for credit when
+        the site is remixed: remixes keep who made it and its license. While the site
+        holds a lineage (it is itself a remix) the server keeps it on whatever is sent;
+        `get_site_settings` reports the value in effect. `image` is a path/URL. At least
+        one field is required.
         """
         # `site_name`, not `name`: the local would shadow this tool's author-name
         # parameter (the live suite caught the site machine name in metadata.author.name).
@@ -99,6 +105,7 @@ def register_settings_tools(mcp: FastMCP, settings: Settings, client: HaxcmsClie
             client,
             site_name,
             license=license,
+            attribution=attribution,
             name=name,
             email=email,
             image=image,

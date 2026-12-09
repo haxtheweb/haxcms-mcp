@@ -173,6 +173,31 @@ async def test_update_author_info_payload() -> None:
     }
 
 
+@respx.mock
+async def test_update_author_info_sends_attribution_alone() -> None:
+    """Attribution is opt in, next to the license (haxtheweb/issues#2743)."""
+    mock_auth()
+    mock_manifest_get()
+    route = respx.patch(SEO_URL).mock(return_value=envelope(MANIFEST))
+    async with HaxcmsClient(make_settings()) as client:
+        await settings_service.update_author_info(client, "demo", attribution=False)
+    assert sent(route) == {"site": {"name": "demo"}, "author": {"attribution": False}}
+
+
+def test_site_settings_report_attribution() -> None:
+    from haxcms_mcp.models.settings import SiteSettings
+
+    opted = json.loads(json.dumps(MANIFEST))
+    opted.setdefault("metadata", {}).setdefault("site", {}).setdefault("settings", {})[
+        "attribution"
+    ] = True
+    view = SiteSettings.from_manifest(opted)
+    assert view.attribution is True
+    # a flat setting, not an extra on the seo block
+    assert "attribution" not in (view.seo.model_extra or {})
+    assert SiteSettings.from_manifest({"metadata": {"site": {}}}).attribution is None
+
+
 async def test_update_author_info_requires_a_field() -> None:
     with pytest.raises(HaxcmsMcpError) as excinfo:
         await settings_service.update_author_info(None, "demo")  # type: ignore[arg-type]

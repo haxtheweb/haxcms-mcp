@@ -4967,6 +4967,44 @@
       "type": "object"
     }
   },
+  "get_theme_settings": {
+    "annotations": {
+      "destructive_hint": false,
+      "idempotent_hint": true,
+      "open_world_hint": false,
+      "read_only_hint": true,
+      "title": "Get theme settings"
+    },
+    "description": "Read a theme's settings form and the values in effect for this Site.\n\n`theme` is a theme element name; left out, the Site's active theme. `fields` is the\nform (`property`, `title`, `description`, `input_method`: textfield, textarea, url,\nemail, colorpicker, number, boolean or select, with `options` for select). `values`\nare the theme's defaults with what the Site saved over them; `saved` says whether it\nsaved any. A theme without settings is NOT_FOUND.",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "site": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "theme": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "type": "object"
+    }
+  },
   "import_document": {
     "annotations": {
       "destructive_hint": false,
@@ -6091,6 +6129,51 @@
       },
       "required": [
         "title"
+      ],
+      "type": "object"
+    }
+  },
+  "save_theme_settings": {
+    "annotations": {
+      "destructive_hint": true,
+      "idempotent_hint": true,
+      "open_world_hint": false,
+      "read_only_hint": false,
+      "title": "Save theme settings"
+    },
+    "description": "Save values for a theme's settings; returns the values now in effect.\n\n`values` holds only the settings to change, by `property` from get_theme_settings;\nnull or \"\" puts a setting back to its default. HAXcms checks each value against the\ntheme's form: a setting the form doesn't have, or a value it refuses (text too long,\nnot one of a select's options), is INVALID_ARGUMENT and nothing is written. Booleans\nalso take \"true\"/\"false\", numbers take numeric strings.",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "site": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "theme": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "values": {
+          "additionalProperties": true,
+          "type": "object"
+        }
+      },
+      "required": [
+        "values"
       ],
       "type": "object"
     }

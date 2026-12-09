@@ -43,6 +43,10 @@ hand-written from `git log` for the initial release (PLAN T9.6).
 
 ### Changed
 
+- Vendored HAXcms specs re-synced to haxcms-nodejs main (37b74bf44): the template routes
+  `useTemplate` and `carryTemplateFiles` (client routes generated; no tools yet) and the remixed
+  badge's spec text (haxtheweb/issues#2743). This clears the live spec compatibility check that
+  failed on main.
 - `elmsln` is no longer a core platform: HAXcms moved ELMS:LN import into the `importer-elmsln` plugin
   (haxtheweb/issues#3364). `create_site_from_platform` with `elmsln` reaches that plugin when it is
   enabled, and still sends `elmsln` to an older HAXcms that converts it itself; `list_importers` no

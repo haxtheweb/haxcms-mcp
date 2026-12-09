@@ -17,7 +17,8 @@ in Phase 7; recorded in PROGRESS.md):
   a LOCAL html-platform URL can never be fetched — local HTML goes through the
   document importer instead (kind "html").
 * Platform dispatcher set (siteImport.js): haxcms, html, pressbooks, gitbook, notion,
-  wordpress, elmsln, drupal, plone, openstax, vitepress, quarto.
+  wordpress, drupal, plone, openstax, vitepress, quarto (elmsln became the importer-elmsln
+  plugin, haxtheweb/issues#3364).
 """
 
 from __future__ import annotations
@@ -51,7 +52,6 @@ PLATFORMS = (
     "gitbook",
     "notion",
     "wordpress",
-    "elmsln",
     "drupal",
     "plone",
     "openstax",
@@ -61,6 +61,10 @@ PLATFORMS = (
 # Names the MCP used for a platform before HAXcms renamed it; mapped to the current id so
 # older prompts keep working (HAXcms main answers 400 for `drupal-book`).
 PLATFORM_ALIASES = {"drupal-book": "drupal"}
+# Platforms HAXcms moved out of core into importer plugins (haxtheweb/issues#3364): on a
+# HAXcms with the plugin they resolve to it (elmsln -> importer-elmsln); on an older one,
+# which still has the converter built in, the name is sent as it is.
+RETIRED_CORE_PLATFORMS = ("elmsln",)
 
 
 def _bulk_entry(item: ImportedItem) -> dict[str, Any]:
@@ -320,6 +324,8 @@ async def _resolve_platform(
     plugin = _plugin_importer_for(listed.plugin_importers, normalized)
     if plugin is not None:
         return plugin.id, plugin
+    if normalized in RETIRED_CORE_PLATFORMS and not listed.plugin_platform:
+        return normalized, None
     offered = [row.id for row in listed.plugin_importers]
     raise HaxcmsMcpError(
         ErrorCode.INVALID_ARGUMENT,

@@ -648,3 +648,25 @@ async def delete_record(
         routes.delete_entity_record(site, entity_type, key), params={"scope": scope}, site=site
     )
     return unwrap_dict(response)
+
+
+# --- theme settings (haxtheweb/issues#3467) ------------------------------------------------
+# A theme's own settings form and this Site's values for it, kept in the Site's
+# `_config/themes/<element>.json` (json-outline-schema ENTITIES.md, "Theme settings"). Reading
+# is public; saving needs the site token. A theme without a form (or not known) is 404.
+
+
+async def get_theme_settings(client: HaxcmsClient, site: str, theme: str) -> dict[str, Any]:
+    """GET themes/{themeName}/settings -> {theme, fields, values, saved}."""
+    response = await client.call(routes.get_theme_settings(site, theme), site=site)
+    return unwrap_dict(response)
+
+
+async def save_theme_settings(
+    client: HaxcmsClient, site: str, theme: str, values: dict[str, Any]
+) -> dict[str, Any]:
+    """POST themes/{themeName}/settings {values} -> {theme, fields, values, saved}."""
+    response = await client.call(
+        routes.save_theme_settings(site, theme), json={"values": values}, site=site
+    )
+    return unwrap_dict(response)

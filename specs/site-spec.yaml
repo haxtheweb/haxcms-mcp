@@ -639,7 +639,11 @@ paths:
         and no page may become its own ancestor (the site's parents with the
         sent ones applied); an invalid payload answers 400 and changes
         nothing. An existing id sent twice is one page (the last entry wins);
-        a parent that does not exist puts the page at the top level.
+        a parent that does not exist puts the page at the top level. A save
+        never changes where an existing page's file is: a page the save sends
+        whose stored location is set and is not a path under `pages/` or
+        `content/` answers 400 `invalid page location` and changes nothing. An `order`
+        that is not a whole number is stored as 0.
 
         The save is checkpointed, not atomic as a whole: the new structure
         (titles, parents, order, new pages) is written to site.json in one
@@ -875,6 +879,140 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
+  /x/api/v1/lineage:
+    get:
+      tags:
+        - entities
+      operationId: getLineage
+      summary: Where this site came from, when it was made from a remixed Kit
+      description: >
+        The site's lineage (kit-schema format, oldest first; the last entry is
+        the site this one was made from), from its public _config/lineage.json,
+        or no entries. Open to anyone: it is published with the site.
+        site-region builds the attribution notice from it on a live server.
+        Spec: https://github.com/haxtheweb/json-outline-schema/blob/master/ENTITIES.md#lineage-the-lineage-entity
+      security:
+        - bearerAuth: []
+          siteTokenHeader: []
+        - {}
+      responses:
+        "200":
+          description: The lineage
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: integer
+                  data:
+                    type: object
+                    properties:
+                      entries:
+                        type: array
+                        items:
+                          type: object
+                          additionalProperties: true
+                    additionalProperties: false
+                additionalProperties: true
+        "404":
+          description: The site could not be resolved
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+    put:
+      tags:
+        - entities
+      operationId: saveLineage
+      summary: Save the lineage of a site made from a remixed Kit
+      description: >
+        Written by the Workbench after it imports a remix. The body is
+        { entries } in kit-schema lineage format. A save may only extend the
+        stored lineage: every stored entry, unchanged and in order, at the
+        start of the new list (409 lineage-not-extended otherwise), so
+        attribution is added to but never edited or removed. 400
+        invalid-lineage or invalid-document for a lineage that breaks the
+        rules; 503 with Retry-After while the site is locked.
+      security:
+        - bearerAuth: []
+          siteTokenHeader: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [entries]
+              properties:
+                entries:
+                  type: array
+                  items:
+                    type: object
+                    additionalProperties: true
+      responses:
+        "200":
+          description: The lineage as stored
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: integer
+                  data:
+                    type: object
+                    properties:
+                      entries:
+                        type: array
+                        items:
+                          type: object
+                          additionalProperties: true
+                    additionalProperties: false
+                additionalProperties: true
+        "400":
+          description: The lineage breaks the rules
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        "401":
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        "403":
+          description: Not this site's token
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        "404":
+          description: The site could not be resolved
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        "409":
+          description: The save would change or remove stored entries
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        "503":
+          description: The site is locked by another change
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
   /x/api/v1/entities/{type}:
     get:
       tags:
@@ -2989,6 +3127,95 @@ paths:
                         $ref: "#/components/schemas/ThemeRecord"
         "404":
           $ref: "#/components/responses/NotFound"
+  /x/api/v1/themes/{themeName}/settings:
+    get:
+      tags:
+        - themes
+      operationId: getThemeSettings
+      summary: Get a theme's settings form and this site's values
+      description: >-
+        The fields of the theme's settings form and the values in effect (the
+        theme's defaults, then the values this site saved in
+        _config/themes/<element>.json). Anyone may read them: they are
+        published with the site. 404 when the theme is not known here or has
+        no settings form.
+      parameters:
+        - $ref: "#/components/parameters/ThemeName"
+      responses:
+        "200":
+          description: Settings form and values
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/ApiEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/ThemeSettings"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    post:
+      tags:
+        - themes
+      operationId: saveThemeSettings
+      summary: Save this site's settings for a theme
+      description: >-
+        Saves the submitted values over the values in effect; null or an
+        empty string puts a setting back to its default. The stored document
+        holds every value in effect, defaults included, so a static copy of
+        the site shows what the server shows. Nothing is written when a value
+        is refused.
+      security:
+        - bearerAuth: []
+          siteTokenHeader: []
+      parameters:
+        - $ref: "#/components/parameters/ThemeName"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                values:
+                  type: object
+                  additionalProperties: true
+      responses:
+        "200":
+          description: Settings as saved
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/ApiEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/ThemeSettings"
+        "400":
+          description: A refusal; data.reason is invalid-document or unknown-setting, and nothing was written
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "503":
+          description: Another change holds the site lock (data.reason site-locked); nothing was written
+          headers:
+            Retry-After:
+              description: Seconds to wait before retrying.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
   /x/api/v1/reports:
     get:
       tags:
@@ -3407,6 +3634,8 @@ paths:
                         $ref: "#/components/schemas/PluginToggleResult"
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
         "409":
@@ -3443,6 +3672,8 @@ paths:
                         $ref: "#/components/schemas/PluginToggleResult"
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
         "409":
@@ -3520,6 +3751,8 @@ paths:
                         $ref: "#/components/schemas/PluginSettings"
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
         "409":
@@ -5091,6 +5324,25 @@ components:
           type: object
           additionalProperties:
             type: string
+    ThemeSettings:
+      type: object
+      properties:
+        theme:
+          type: string
+          description: The theme element name
+        fields:
+          type: array
+          description: The theme's settings form (HAXSchema configure fields it may use)
+          items:
+            type: object
+            additionalProperties: true
+        values:
+          type: object
+          description: The values in effect
+          additionalProperties: true
+        saved:
+          type: boolean
+          description: Whether this site has saved settings for the theme
     ThemeRecord:
       type: object
       properties:

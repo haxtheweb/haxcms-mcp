@@ -206,6 +206,26 @@ def list_entity_descriptors(site: str) -> Route:
     )
 
 
+def get_lineage(site: str) -> Route:
+    """GET /x/api/v1/lineage - Where this site came from, when it was made from a remixed Kit"""
+    return Route(
+        "getLineage",
+        "GET",
+        f"/_sites/{q(site)}/x/api/v1/lineage",
+        "bearer+site",
+    )
+
+
+def save_lineage(site: str) -> Route:
+    """PUT /x/api/v1/lineage - Save the lineage of a site made from a remixed Kit"""
+    return Route(
+        "saveLineage",
+        "PUT",
+        f"/_sites/{q(site)}/x/api/v1/lineage",
+        "bearer+site",
+    )
+
+
 def list_entity_records(site: str, type: str) -> Route:
     """GET /x/api/v1/entities/{type}"""
     return Route(
@@ -588,6 +608,26 @@ def get_theme_by_name(site: str, theme_name: str) -> Route:
     )
 
 
+def get_theme_settings(site: str, theme_name: str) -> Route:
+    """GET /x/api/v1/themes/{themeName}/settings"""
+    return Route(
+        "getThemeSettings",
+        "GET",
+        f"/_sites/{q(site)}/x/api/v1/themes/{q(theme_name)}/settings",
+        "none",
+    )
+
+
+def save_theme_settings(site: str, theme_name: str) -> Route:
+    """POST /x/api/v1/themes/{themeName}/settings - Save this site's settings for a theme"""
+    return Route(
+        "saveThemeSettings",
+        "POST",
+        f"/_sites/{q(site)}/x/api/v1/themes/{q(theme_name)}/settings",
+        "bearer+site",
+    )
+
+
 def list_reports(site: str) -> Route:
     """GET /x/api/v1/reports - List report descriptors"""
     return Route(
@@ -858,6 +898,8 @@ OPERATIONS: dict[str, tuple[str, str, str]] = {
         "none",
     ),
     "listEntityDescriptors": ("GET", "/_sites/{site}/x/api/v1/entities", "bearer+site"),
+    "getLineage": ("GET", "/_sites/{site}/x/api/v1/lineage", "bearer+site"),
+    "saveLineage": ("PUT", "/_sites/{site}/x/api/v1/lineage", "bearer+site"),
     "listEntityRecords": ("GET", "/_sites/{site}/x/api/v1/entities/{type}", "bearer+site"),
     "createEntityRecord": ("POST", "/_sites/{site}/x/api/v1/entities/{type}", "bearer+site"),
     "getEntityRecord": ("GET", "/_sites/{site}/x/api/v1/entities/{type}/{key}", "bearer+site"),
@@ -936,6 +978,12 @@ OPERATIONS: dict[str, tuple[str, str, str]] = {
     "listThemes": ("GET", "/_sites/{site}/x/api/v1/themes", "none"),
     "getActiveTheme": ("GET", "/_sites/{site}/x/api/v1/themes/active", "none"),
     "getThemeByName": ("GET", "/_sites/{site}/x/api/v1/themes/{themeName}", "none"),
+    "getThemeSettings": ("GET", "/_sites/{site}/x/api/v1/themes/{themeName}/settings", "none"),
+    "saveThemeSettings": (
+        "POST",
+        "/_sites/{site}/x/api/v1/themes/{themeName}/settings",
+        "bearer+site",
+    ),
     "listReports": ("GET", "/_sites/{site}/x/api/v1/reports", "bearer+site"),
     "getReportByName": ("GET", "/_sites/{site}/x/api/v1/reports/{report}", "bearer+site"),
     "getAnalyticsCapabilities": ("GET", "/_sites/{site}/x/api/v1/analytics", "none"),

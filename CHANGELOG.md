@@ -9,6 +9,12 @@ hand-written from `git log` for the initial release (PLAN T9.6).
 
 ### Added
 
+- Theme settings tools (haxtheweb/issues#3467): `get_theme_settings` (read-only: the theme's
+  settings form and the values in effect, the Site's own theme by default) and
+  `save_theme_settings` (only the settings to change; null or "" puts one back to its default),
+  through `/x/api/v1/themes/{themeName}/settings`. HAXcms checks each value against the theme's
+  form; a setting it doesn't have or a value it refuses is INVALID_ARGUMENT. Specs re-synced
+  from haxcms-nodejs main.
 - Saved Template tools (haxtheweb/issues#3052): `list_templates` and `get_template` (read-only),
   `save_template` (a group of blocks from `html`, or a whole `page` minus its page details),
   `rename_template` and `delete_template`, through the `template` entity routes. `scope` is

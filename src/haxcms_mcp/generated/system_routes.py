@@ -306,6 +306,36 @@ def get_tips() -> Route:
     )
 
 
+def list_jobs() -> Route:
+    """GET /system/api/v1/jobs - Your jobs, newest first"""
+    return Route(
+        "listJobs",
+        "GET",
+        "/system/api/v1/jobs",
+        "bearer+user",
+    )
+
+
+def get_job(job_id: str) -> Route:
+    """GET /system/api/v1/jobs/{jobId} - One of your jobs"""
+    return Route(
+        "getJob",
+        "GET",
+        f"/system/api/v1/jobs/{q(job_id)}",
+        "bearer+user",
+    )
+
+
+def cancel_job(job_id: str) -> Route:
+    """POST /system/api/v1/jobs/{jobId}/cancel - Cancel one of your jobs"""
+    return Route(
+        "cancelJob",
+        "POST",
+        f"/system/api/v1/jobs/{q(job_id)}/cancel",
+        "bearer+user",
+    )
+
+
 def download_site(site_name: str) -> Route:
     """POST /system/api/v1/sites/{siteName}/download"""
     return Route(
@@ -1086,6 +1116,16 @@ def site_import_by_platform(platform: str) -> Route:
     )
 
 
+def site_import_inspect(platform: str) -> Route:
+    """POST /system/api/v1/site/import/{platform}/inspect"""
+    return Route(
+        "siteImportInspect",
+        "POST",
+        f"/system/api/v1/site/import/{q(platform)}/inspect",
+        "bearer+user",
+    )
+
+
 def list_system_plugins() -> Route:
     """GET /system/api/v1/plugins"""
     return Route(
@@ -1236,6 +1276,9 @@ OPERATIONS: dict[str, tuple[str, str, str]] = {
     "listNotifications": ("GET", "/system/api/v1/notifications", "bearer+user"),
     "getWhatsNew": ("GET", "/system/api/v1/notifications/whats-new", "bearer+user"),
     "getTips": ("GET", "/system/api/v1/notifications/tips", "bearer+user"),
+    "listJobs": ("GET", "/system/api/v1/jobs", "bearer+user"),
+    "getJob": ("GET", "/system/api/v1/jobs/{jobId}", "bearer+user"),
+    "cancelJob": ("POST", "/system/api/v1/jobs/{jobId}/cancel", "bearer+user"),
     "downloadSite": ("POST", "/system/api/v1/sites/{siteName}/download", "bearer+user"),
     "downloadSiteSkeleton": (
         "POST",
@@ -1350,6 +1393,7 @@ OPERATIONS: dict[str, tuple[str, str, str]] = {
     "quartoToSite": ("POST", "/system/api/v1/site/import/quarto", "bearer+user"),
     "openstaxToSite": ("POST", "/system/api/v1/site/import/openstax", "bearer+user"),
     "siteImportByPlatform": ("POST", "/system/api/v1/site/import/{platform}", "bearer+user"),
+    "siteImportInspect": ("POST", "/system/api/v1/site/import/{platform}/inspect", "bearer+user"),
     "listSystemPlugins": ("GET", "/system/api/v1/plugins", "bearer+user"),
     "getSystemPluginContributions": ("GET", "/system/api/v1/plugins/contributions", "bearer+user"),
     "getSystemPluginsOpenApiJson": ("GET", "/system/api/v1/plugins/openapi.json", "bearer+user"),

@@ -142,6 +142,7 @@ async def test_server_lists_the_registered_tools() -> None:
         "get_site_settings",
         "get_skeleton",
         "get_template",
+        "get_theme_settings",
         "import_document",
         "list_blocks",
         "list_files",
@@ -169,6 +170,7 @@ async def test_server_lists_the_registered_tools() -> None:
         "save_region",
         "save_site_as_template",
         "save_template",
+        "save_theme_settings",
         "search_site",
         "set_allowed_blocks",
         "set_block_text",
@@ -506,6 +508,7 @@ async def test_idempotent_hint_defaults_to_false_for_writes() -> None:
         "rename_template",
         "delete_template",
         "delete_region",
+        "save_theme_settings",
     }
     for tool in tools:
         ann = tool.annotations

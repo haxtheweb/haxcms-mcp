@@ -7,6 +7,8 @@ on:
   pull_request:
   schedule:
     - cron: "29 6 * * *" # nightly, 06:29 UTC
+  # dispatched on the spec sync bot branch by scripts/open_spec_sync_pr.sh
+  workflow_dispatch:
 
 permissions:
   contents: read

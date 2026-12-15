@@ -43,6 +43,11 @@ hand-written from `git log` for the initial release (PLAN T9.6).
 
 ### Changed
 
+- The nightly upstream-drift workflow now opens (or refreshes) one pull request from
+  `auto/sync-vendored-specs` when the vendored specs drift from haxcms-nodejs main
+  (`scripts/open_spec_sync_pr.sh`): re-synced specs, regenerated client, a CHANGELOG line, a
+  Verified commit, and CI + CodeQL dispatched on the branch. It opens as a draft when a plain
+  regenerate breaks mypy or the unit tests. CI and CodeQL gained `workflow_dispatch` for this.
 - Vendored HAXcms specs re-synced to haxcms-nodejs main (641503937): the plugin element registry
   routes `getSystemPluginElements` and `getSitePluginElements` (client routes generated; no tools
   yet), listThemes' `acceptsDesignSystems`, the plugin bundle's `merlin` and `admin` lists, and the

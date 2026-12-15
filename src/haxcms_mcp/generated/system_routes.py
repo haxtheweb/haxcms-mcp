@@ -1226,6 +1226,16 @@ def get_system_plugin_open_api_yaml(plugin: str) -> Route:
     )
 
 
+def get_system_plugin_elements() -> Route:
+    """GET /system/api/v1/plugins/elements.json"""
+    return Route(
+        "getSystemPluginElements",
+        "GET",
+        "/system/api/v1/plugins/elements.json",
+        "none",
+    )
+
+
 def get_system_plugin_asset(plugin: str, asset_path: str) -> Route:
     """GET /system/api/v1/plugins/{plugin}/assets/{assetPath}"""
     return Route(
@@ -1412,5 +1422,6 @@ OPERATIONS: dict[str, tuple[str, str, str]] = {
         "/system/api/v1/plugins/{plugin}/openapi.yaml",
         "bearer+user",
     ),
+    "getSystemPluginElements": ("GET", "/system/api/v1/plugins/elements.json", "none"),
     "getSystemPluginAsset": ("GET", "/system/api/v1/plugins/{plugin}/assets/{assetPath}", "none"),
 }

@@ -43,6 +43,10 @@ hand-written from `git log` for the initial release (PLAN T9.6).
 
 ### Changed
 
+- Vendored HAXcms specs re-synced to haxcms-nodejs main (641503937): the plugin element registry
+  routes `getSystemPluginElements` and `getSitePluginElements` (client routes generated; no tools
+  yet), listThemes' `acceptsDesignSystems`, the plugin bundle's `merlin` and `admin` lists, and the
+  `system-optional` plugin tier. This clears the live spec compatibility check that failed on main.
 - Vendored HAXcms specs re-synced to haxcms-nodejs main (37b74bf44): the template routes
   `useTemplate` and `carryTemplateFiles` (client routes generated; no tools yet) and the remixed
   badge's spec text (haxtheweb/issues#2743). This clears the live spec compatibility check that

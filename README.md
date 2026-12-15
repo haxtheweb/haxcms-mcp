@@ -295,7 +295,11 @@ HAXCMS_MCP_TEST_BACKEND=php HAXCMS_MCP_TEST_HAXCMS_PHP_DIR=/path/to/haxcms-php \
 A nightly workflow ([`upstream-drift.yml`](.github/workflows/upstream-drift.yml)) fails when the
 vendored specs differ from `haxcms-nodejs` `main`, or when the live suites fail against a fresh
 `haxcms-nodejs` `main` or a fresh `haxcms-php` `master` (separate jobs, so one backend failing
-does not hide the other). To reconcile spec drift:
+does not hide the other). When the specs drift, the same workflow re-syncs them and opens (or
+refreshes) one pull request from the `auto/sync-vendored-specs` branch
+([`scripts/open_spec_sync_pr.sh`](scripts/open_spec_sync_pr.sh)), with CI and CodeQL dispatched on
+it; a maintainer reviews and merges. If a plain regenerate breaks the client (mypy or unit tests
+fail), the pull request opens as a draft. To reconcile spec drift by hand:
 
 ```bash
 uv run python scripts/sync_specs.py --from ../haxcms-nodejs   # specs/, VERSION, generated spec_info.py

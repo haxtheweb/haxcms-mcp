@@ -5,6 +5,9 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  # scripts/open_spec_sync_pr.sh dispatches this on its bot branch: a PR opened with
+  # GITHUB_TOKEN starts no workflows on its own.
+  workflow_dispatch:
 
 # The live suites target current HAXcms `main`, NOT the npm-published release: the MCP uses the
 # files.json datastore / file operations and the page-break rejection, which the published
@@ -160,7 +163,8 @@ jobs:
   e2e:
     name: End-to-end over stdio (PRs only)
     runs-on: ubuntu-latest
-    if: github.event_name == 'pull_request' && github.base_ref == 'main'
+    # also on dispatch, which is how the spec sync bot PR gets its checks
+    if: (github.event_name == 'pull_request' && github.base_ref == 'main') || github.event_name == 'workflow_dispatch'
     needs: lint-unit
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

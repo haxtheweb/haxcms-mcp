@@ -70,6 +70,42 @@ jobs:
           uv run mypy src
           uv run pytest -m unit -q
 
+  # When the specs drift, open (or refresh) one pull request with the re-sync instead of only
+  # going red: scripts/open_spec_sync_pr.sh. It commits to the bot branch through the API
+  # (Verified), never to main, and only for the main-vs-main comparison. A maintainer merges.
+  sync-pr:
+    name: Open spec sync pull request
+    if: github.repository == 'haxtheweb/haxcms-mcp' && github.ref == 'refs/heads/main' && (inputs.haxcms_ref || 'main') == 'main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # create/update the auto/sync-vendored-specs branch and its commit
+      pull-requests: write # open or update the sync pull request
+      actions: write # dispatch ci.yml and codeql.yml on the branch
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Check out HAXcms (main)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          repository: haxtheweb/haxcms-nodejs
+          ref: main
+          path: .haxcms-nodejs
+      - name: Install dependencies
+        run: uv sync
+      - name: Re-sync specs and open or refresh the pull request
+        run: bash scripts/open_spec_sync_pr.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+
   live-suite:
     name: Live suites against haxcms-nodejs
     runs-on: ubuntu-latest

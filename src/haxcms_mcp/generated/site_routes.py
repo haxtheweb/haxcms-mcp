@@ -838,6 +838,16 @@ def get_site_plugin_open_api_yaml(site: str, plugin: str) -> Route:
     )
 
 
+def get_site_plugin_elements(site: str) -> Route:
+    """GET /x/api/v1/plugins/elements.json"""
+    return Route(
+        "getSitePluginElements",
+        "GET",
+        f"/_sites/{q(site)}/x/api/v1/plugins/elements.json",
+        "none",
+    )
+
+
 def get_site_plugin_asset(site: str, plugin: str, asset_path: str) -> Route:
     """GET /x/api/v1/plugins/{plugin}/assets/{assetPath}"""
     return Route(
@@ -1057,6 +1067,7 @@ OPERATIONS: dict[str, tuple[str, str, str]] = {
         "/_sites/{site}/x/api/v1/plugins/{plugin}/openapi.yaml",
         "bearer+site",
     ),
+    "getSitePluginElements": ("GET", "/_sites/{site}/x/api/v1/plugins/elements.json", "none"),
     "getSitePluginAsset": (
         "GET",
         "/_sites/{site}/x/api/v1/plugins/{plugin}/assets/{assetPath}",

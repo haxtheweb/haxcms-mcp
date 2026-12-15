@@ -45,7 +45,7 @@ Closes https://github.com/haxtheweb/issues/issues/XXXX
 
 <!-- For non-trivial changes. A "no" is fine: name it below, say why, and link a follow-up issue in https://github.com/haxtheweb/issues. Full questions: https://github.com/haxtheweb/praw/blob/main/WORLDVIEW.md#pillar-checks -->
 
-- [ ] **Accessible**: content the agent authors meets WCAG 2.0 AA without extra effort from authors
+- [ ] **Accessible**: content the agent authors meets WCAG 2.2 AA without extra effort from authors
 - [ ] **Efficient**: no new heavy dependency without reason; a newcomer gets it in about three seconds
 - [ ] **Extensible**: built on web standards and MCP; plugs into existing and future systems
 - [ ] **Free and open**: no paywall, lock-in or required proprietary service

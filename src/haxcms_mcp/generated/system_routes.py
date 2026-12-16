@@ -586,6 +586,36 @@ def save_localization_settings_patch() -> Route:
     )
 
 
+def get_performance_settings() -> Route:
+    """GET /system/api/v1/configuration/performance"""
+    return Route(
+        "getPerformanceSettings",
+        "GET",
+        "/system/api/v1/configuration/performance",
+        "bearer+user",
+    )
+
+
+def get_performance_settings_post() -> Route:
+    """POST /system/api/v1/configuration/performance"""
+    return Route(
+        "getPerformanceSettingsPost",
+        "POST",
+        "/system/api/v1/configuration/performance",
+        "bearer+user",
+    )
+
+
+def save_performance_settings_patch() -> Route:
+    """PATCH /system/api/v1/configuration/performance"""
+    return Route(
+        "savePerformanceSettingsPatch",
+        "PATCH",
+        "/system/api/v1/configuration/performance",
+        "bearer+user",
+    )
+
+
 def schema_file_operation() -> Route:
     """POST /system/api/v1/configuration/schema-files/operations"""
     return Route(
@@ -1332,6 +1362,17 @@ OPERATIONS: dict[str, tuple[str, str, str]] = {
     "saveLocalizationSettingsPatch": (
         "PATCH",
         "/system/api/v1/configuration/localization",
+        "bearer+user",
+    ),
+    "getPerformanceSettings": ("GET", "/system/api/v1/configuration/performance", "bearer+user"),
+    "getPerformanceSettingsPost": (
+        "POST",
+        "/system/api/v1/configuration/performance",
+        "bearer+user",
+    ),
+    "savePerformanceSettingsPatch": (
+        "PATCH",
+        "/system/api/v1/configuration/performance",
         "bearer+user",
     ),
     "schemaFileOperation": (

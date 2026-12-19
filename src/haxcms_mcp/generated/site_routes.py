@@ -226,6 +226,26 @@ def save_lineage(site: str) -> Route:
     )
 
 
+def get_publishing(site: str) -> Route:
+    """GET /x/api/v1/publishing - This site's publishing settings, its Waypoint wiring"""
+    return Route(
+        "getPublishing",
+        "GET",
+        f"/_sites/{q(site)}/x/api/v1/publishing",
+        "bearer+site",
+    )
+
+
+def save_publishing(site: str) -> Route:
+    """PUT /x/api/v1/publishing - Save this site's publishing settings"""
+    return Route(
+        "savePublishing",
+        "PUT",
+        f"/_sites/{q(site)}/x/api/v1/publishing",
+        "bearer+site",
+    )
+
+
 def list_entity_records(site: str, type: str) -> Route:
     """GET /x/api/v1/entities/{type}"""
     return Route(
@@ -930,6 +950,8 @@ OPERATIONS: dict[str, tuple[str, str, str]] = {
     "listEntityDescriptors": ("GET", "/_sites/{site}/x/api/v1/entities", "bearer+site"),
     "getLineage": ("GET", "/_sites/{site}/x/api/v1/lineage", "bearer+site"),
     "saveLineage": ("PUT", "/_sites/{site}/x/api/v1/lineage", "bearer+site"),
+    "getPublishing": ("GET", "/_sites/{site}/x/api/v1/publishing", "bearer+site"),
+    "savePublishing": ("PUT", "/_sites/{site}/x/api/v1/publishing", "bearer+site"),
     "listEntityRecords": ("GET", "/_sites/{site}/x/api/v1/entities/{type}", "bearer+site"),
     "createEntityRecord": ("POST", "/_sites/{site}/x/api/v1/entities/{type}", "bearer+site"),
     "carryTemplateFiles": ("POST", "/_sites/{site}/x/api/v1/templates/{key}/files", "bearer+site"),

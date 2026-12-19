@@ -75,21 +75,21 @@ async def test_a_read_write_instance_allows_writes(haxcms: HaxcmsRuntime) -> Non
     require_policy_support(await published_policy(haxcms))
     name = f"p15-rw-{secrets.token_hex(3)}"
     async with Client(build_server(settings_for(haxcms))) as client:
-        info = (await client.call_tool("get_server_info", {})).data
+        info = (await client.call_tool("get_server_info", {})).structured_content
         assert info["instance_mcp_policy"] == {
             "state": "published",
             "enabled": True,
             "read_only": False,
         }
         created = await client.call_tool("create_site", {"name": name})
-        assert created.data["name"] == name
+        assert created.structured_content["name"] == name
         await client.call_tool("archive_site", {"site": name})
 
 
 async def test_a_read_only_instance_refuses_writes(read_only_instance: HaxcmsRuntime) -> None:
     require_policy_support(await published_policy(read_only_instance))
     async with Client(build_server(settings_for(read_only_instance))) as client:
-        sites = (await client.call_tool("list_sites", {})).data
+        sites = (await client.call_tool("list_sites", {})).structured_content
         assert isinstance(sites["sites"], list)
         result = await client.call_tool(
             "create_site", {"name": f"p15-ro-{secrets.token_hex(3)}"}, raise_on_error=False
@@ -111,5 +111,5 @@ async def test_a_disabled_instance_refuses_everything_but_server_info(
             result = await client.call_tool(tool, args, raise_on_error=False)
             assert result.is_error, tool
             assert "[MCP_DISABLED]" in result.content[0].text  # type: ignore[union-attr]
-        info = (await client.call_tool("get_server_info", {})).data
+        info = (await client.call_tool("get_server_info", {})).structured_content
     assert info["instance_mcp_policy"]["enabled"] is False

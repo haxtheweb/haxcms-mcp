@@ -9,8 +9,10 @@ from fastmcp import FastMCP
 from haxcms_mcp.client import HaxcmsClient
 from haxcms_mcp.config import Settings
 from haxcms_mcp.models.common import dump_model
+from haxcms_mcp.models.site import SiteDetail
+from haxcms_mcp.models.skeleton import Skeleton
 from haxcms_mcp.services import sites as sites_service
-from haxcms_mcp.tools._common import resolve_site, tool_annotations
+from haxcms_mcp.tools._common import output_schema_for, resolve_site, tool_annotations
 
 
 def register_sites_tools(mcp: FastMCP, settings: Settings, client: HaxcmsClient) -> None:
@@ -27,7 +29,10 @@ def register_sites_tools(mcp: FastMCP, settings: Settings, client: HaxcmsClient)
         entries = await sites_service.list_sites(client)
         return {"count": len(entries), "sites": [dump_model(entry) for entry in entries]}
 
-    @mcp.tool(annotations=tool_annotations("Get site", read_only=True))
+    @mcp.tool(
+        annotations=tool_annotations("Get site", read_only=True),
+        output_schema=output_schema_for(SiteDetail),
+    )
     async def get_site(site: str | None = None) -> dict[str, Any]:
         """Get one site's full record: identity, theme, page/file counts and operation links.
 
@@ -40,7 +45,10 @@ def register_sites_tools(mcp: FastMCP, settings: Settings, client: HaxcmsClient)
         detail = await sites_service.get_site(client, name)
         return dump_model(detail)
 
-    @mcp.tool(annotations=tool_annotations("Create site", idempotent=False))
+    @mcp.tool(
+        annotations=tool_annotations("Create site", idempotent=False),
+        output_schema=output_schema_for(SiteDetail),
+    )
     async def create_site(
         name: str,
         title: str | None = None,
@@ -78,6 +86,7 @@ def register_sites_tools(mcp: FastMCP, settings: Settings, client: HaxcmsClient)
 
     @mcp.tool(
         annotations=tool_annotations("Create site from skeleton", idempotent=False),
+        output_schema=output_schema_for(SiteDetail),
     )
     async def create_site_from_skeleton(
         skeleton: str,
@@ -115,7 +124,10 @@ def register_sites_tools(mcp: FastMCP, settings: Settings, client: HaxcmsClient)
         skeletons = await sites_service.list_skeletons(client)
         return {"count": len(skeletons), "skeletons": [dump_model(entry) for entry in skeletons]}
 
-    @mcp.tool(annotations=tool_annotations("Get skeleton", read_only=True))
+    @mcp.tool(
+        annotations=tool_annotations("Get skeleton", read_only=True),
+        output_schema=output_schema_for(Skeleton),
+    )
     async def get_skeleton(skeleton: str) -> dict[str, Any]:
         """Get one skeleton's full detail.
 
@@ -156,9 +168,10 @@ def register_sites_tools(mcp: FastMCP, settings: Settings, client: HaxcmsClient)
     async def archive_site(site: str | None = None) -> dict[str, Any]:
         """Archive a site (DESTRUCTIVE — confirm with the user first).
 
-        The site leaves list_sites and its folder moves under `_archived/` in the HAXcms root;
-        nothing is deleted and an administrator can restore it manually. `site` defaults to the
-        configured Default Site. Returns `{name, archived_name, detail}`.
+        The site leaves list_sites and its folder moves into the archive; nothing is
+        deleted. list_archived_sites lists archived sites and restore_archived_site brings
+        one back. `site` defaults to the configured Default Site. Returns
+        `{name, archived_name, detail}`.
         """
         name = resolve_site(site, settings.default_site)
         return await sites_service.archive_site(client, name)

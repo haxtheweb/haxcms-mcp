@@ -30,7 +30,7 @@ class McpTestClient:
         `name` is positional-only so tools may themselves take a `name` argument.
         """
         result = await self.client.call_tool(name, arguments)
-        return result.data
+        return result.structured_content
 
     async def call_error(self, name: str, /, **arguments: Any) -> str:
         """Call a tool expecting a ToolError; return the error message."""

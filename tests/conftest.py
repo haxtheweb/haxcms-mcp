@@ -151,6 +151,8 @@ def settings(haxcms: HaxcmsRuntime) -> Settings:
         password=haxcms.password,
         # local-path sources are off unless a root is configured (security audit)
         input_roots=[FIXTURES_DIR],
+        # the live suites exercise the opt-in typed add_<block> tools too
+        typed_block_tools=True,
     )
 
 

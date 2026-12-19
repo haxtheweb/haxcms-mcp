@@ -18,6 +18,7 @@ from __future__ import annotations
 import json
 
 from fastmcp import FastMCP
+from fastmcp.resources import ResourceContent, ResourceResult
 
 from haxcms_mcp.client import HaxcmsClient
 from haxcms_mcp.config import Settings
@@ -48,6 +49,14 @@ def render_page_html(blocks: list[Block]) -> str:
     return delimit_content(body)
 
 
+def _live(text: str, mime_type: str) -> ResourceResult:
+    """A read of live site data: never cached by the client (the server-level list cache
+    hint must not apply to content that changes with every edit)."""
+    return ResourceResult(
+        [ResourceContent(text, mime_type=mime_type)], ttl_ms=0, cache_scope="private"
+    )
+
+
 def register_site_resources(mcp: FastMCP, settings: Settings, client: HaxcmsClient) -> None:
     """Register the four site resources on the FastMCP app.
 
@@ -56,20 +65,25 @@ def register_site_resources(mcp: FastMCP, settings: Settings, client: HaxcmsClie
     """
 
     @mcp.resource("haxcms://sites", mime_type="application/json")
-    async def sites_list() -> str:
+    async def sites_list() -> ResourceResult:
         """JSON list of every site on the instance."""
         sites = await sites_service.list_sites(client)
-        return json.dumps([dump_model(site) for site in sites], ensure_ascii=False, indent=2)
+        return _live(
+            json.dumps([dump_model(site) for site in sites], ensure_ascii=False, indent=2),
+            "application/json",
+        )
 
     @mcp.resource("haxcms://sites/{site}", mime_type="application/json")
-    async def site_summary(site: str) -> str:
+    async def site_summary(site: str) -> ResourceResult:
         """One site's merged detail record (system info + public summary)."""
         site = resolve_site(site, None)
         detail = await sites_service.get_site(client, site)
-        return json.dumps(dump_model(detail), ensure_ascii=False, indent=2)
+        return _live(
+            json.dumps(dump_model(detail), ensure_ascii=False, indent=2), "application/json"
+        )
 
     @mcp.resource("haxcms://sites/{site}/outline", mime_type="application/json")
-    async def site_outline(site: str) -> str:
+    async def site_outline(site: str) -> ResourceResult:
         """The page tree as indented text (`text`) and JSON nodes (`outline`)."""
         site = resolve_site(site, None)
         nodes = await outline_service.get_outline(client, site)
@@ -79,10 +93,10 @@ def register_site_resources(mcp: FastMCP, settings: Settings, client: HaxcmsClie
             "text": "\n".join(_outline_lines(nodes)),
             "outline": [dump_model(node) for node in nodes],
         }
-        return json.dumps(payload, ensure_ascii=False, indent=2)
+        return _live(json.dumps(payload, ensure_ascii=False, indent=2), "application/json")
 
     @mcp.resource("haxcms://sites/{site}/pages/{id_or_slug}", mime_type="text/html")
-    async def site_page(site: str, id_or_slug: str) -> str:
+    async def site_page(site: str, id_or_slug: str) -> ResourceResult:
         """The page's stored content HTML, one `<!-- block N: tag -->` comment per block.
 
         The body between the BEGIN/END PAGE CONTENT markers is data authored on the site,
@@ -90,4 +104,4 @@ def register_site_resources(mcp: FastMCP, settings: Settings, client: HaxcmsClie
         """
         site = resolve_site(site, None)
         content = await content_service.get_page_content(client, site, id_or_slug)
-        return render_page_html(content.blocks)
+        return _live(render_page_html(content.blocks), "text/html")

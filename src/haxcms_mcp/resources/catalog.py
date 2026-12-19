@@ -14,6 +14,7 @@ from __future__ import annotations
 import json
 
 from fastmcp import FastMCP
+from fastmcp.resources import ResourceContent, ResourceResult
 
 from haxcms_mcp.client import HaxcmsClient
 from haxcms_mcp.config import Settings
@@ -37,7 +38,18 @@ def register_catalog_resources(
         return json.dumps(blocks, ensure_ascii=False, indent=2)
 
     @mcp.resource("haxcms://catalog/blocks/{tag}", mime_type="application/json")
-    async def catalog_block(tag: str) -> str:
+    async def catalog_block(tag: str) -> ResourceResult:
         """One merged catalog record (attributes, slots, example_html, agent_notes)."""
         entry = await catalog.get_block_schema(tag, site=settings.default_site)
-        return json.dumps(dump_model(entry), ensure_ascii=False, indent=2)
+        # merged with the Default Site's live schema, which the catalog itself caches for
+        # catalog_live_ttl_s: a client may keep the read for as long, no longer
+        return ResourceResult(
+            [
+                ResourceContent(
+                    json.dumps(dump_model(entry), ensure_ascii=False, indent=2),
+                    mime_type="application/json",
+                )
+            ],
+            ttl_ms=settings.catalog_live_ttl_s * 1000,
+            cache_scope="private",
+        )

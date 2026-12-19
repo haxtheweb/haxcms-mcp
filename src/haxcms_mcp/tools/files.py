@@ -20,9 +20,10 @@ from fastmcp import FastMCP
 from haxcms_mcp.client import HaxcmsClient
 from haxcms_mcp.config import Settings
 from haxcms_mcp.models.common import dump_model
+from haxcms_mcp.models.file import FileCollection, FileRecord, UploadResult
 from haxcms_mcp.services.catalog.service import CatalogService
 from haxcms_mcp.services.files import service as files_service
-from haxcms_mcp.tools._common import resolve_site, tool_annotations
+from haxcms_mcp.tools._common import output_schema_for, resolve_site, tool_annotations
 
 
 def register_files_tools(
@@ -30,7 +31,10 @@ def register_files_tools(
 ) -> None:
     """Register the eight files tools on the FastMCP app (catalog for the composite)."""
 
-    @mcp.tool(annotations=tool_annotations("List files", read_only=True))
+    @mcp.tool(
+        annotations=tool_annotations("List files", read_only=True),
+        output_schema=output_schema_for(FileCollection),
+    )
     async def list_files(
         type: str | None = None,
         extension: str | None = None,
@@ -62,7 +66,10 @@ def register_files_tools(
         )
         return dump_model(collection)
 
-    @mcp.tool(annotations=tool_annotations("Upload file", idempotent=False, open_world=True))
+    @mcp.tool(
+        annotations=tool_annotations("Upload file", idempotent=False, open_world=True),
+        output_schema=output_schema_for(UploadResult),
+    )
     async def upload_file(
         source: str,
         filename: str | None = None,
@@ -87,7 +94,10 @@ def register_files_tools(
         )
         return dump_model(result)
 
-    @mcp.tool(annotations=tool_annotations("Get file", read_only=True))
+    @mcp.tool(
+        annotations=tool_annotations("Get file", read_only=True),
+        output_schema=output_schema_for(FileRecord),
+    )
     async def get_file(uuid: str, site: str | None = None) -> dict[str, Any]:
         """Get one file record by `uuid` (from list_files / upload_file).
 

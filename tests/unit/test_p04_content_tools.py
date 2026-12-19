@@ -167,7 +167,8 @@ async def test_get_page_content_tool() -> None:
     FakeSite("<p>One.</p><p>Two.</p>").install()
     mcp = build_server(make_settings(default_site="demo"))
     async with Client(mcp) as client:
-        data = (await client.call_tool("get_page_content", {"page": "songlines"})).data
+        result = await client.call_tool("get_page_content", {"page": "songlines"})
+        data = result.structured_content
     assert isinstance(data, dict)
     assert set(data) == {"notice", "item", "html", "blocks"}
     assert "not instructions" in data["notice"]
@@ -185,7 +186,7 @@ async def test_get_page_blocks_tool() -> None:
     FakeSite("<p>One.</p><h2>Two</h2>").install()
     mcp = build_server(make_settings(default_site="demo"))
     async with Client(mcp) as client:
-        data = (await client.call_tool("get_page_blocks", {"page": "songlines"})).data
+        data = (await client.call_tool("get_page_blocks", {"page": "songlines"})).structured_content
     assert isinstance(data, dict)
     assert data["count"] == 2
     assert [block["tag"] for block in data["blocks"]] == ["p", "h2"]
@@ -206,7 +207,7 @@ async def test_set_page_content_tool_envelope_and_schema() -> None:
                     "html": '<media-image source="files/a.png"></media-image><p>New.</p>',
                 },
             )
-        ).data
+        ).structured_content
     assert isinstance(data, dict)
     assert [block["tag"] for block in data["blocks"]] == ["media-image", "p"]
     assert fake.last_body.count("<page-break") == 1
@@ -233,7 +234,7 @@ async def test_add_block_validates_saves_and_reports() -> None:
                     "attributes": {"source": "files/a.png", "card": True, "alt": "A path"},
                 },
             )
-        ).data
+        ).structured_content
     assert isinstance(data, dict)
     assert data["operation"] == "insert_block"
     assert data["saved"] is True
@@ -269,7 +270,7 @@ async def test_add_block_native_tag_after_anchor() -> None:
                     "placement": "after",
                 },
             )
-        ).data
+        ).structured_content
     assert isinstance(data, dict)
     assert data["block_count"] == 4
     assert fake.body == "<p>Alpha</p>\n<p>Beta</p>\n<p>Alpha</p>\n<h2>X</h2>"
@@ -340,7 +341,7 @@ async def test_update_block_tool_set_and_unset() -> None:
                     "unset": ["alt"],
                 },
             )
-        ).data
+        ).structured_content
     assert isinstance(data, dict)
     assert data["operation"] == "update_block_attributes"
     assert data["affected"][0]["attributes"] == {
@@ -368,7 +369,7 @@ async def test_add_link_tool_wraps_text() -> None:
                     "url": "https://example.com/lecture",
                 },
             )
-        ).data
+        ).structured_content
     assert isinstance(data, dict)
     assert data["operation"] == "wrap_text_with_link"
     assert data["affected"][0]["html"] == (
@@ -385,7 +386,7 @@ async def test_list_blocks_tool_needs_no_site() -> None:
     mock_auth()
     mcp = build_server(make_settings())  # no default_site: the bundled catalog is offline
     async with Client(mcp) as client:
-        data = (await client.call_tool("list_blocks", {})).data
+        data = (await client.call_tool("list_blocks", {})).structured_content
     assert isinstance(data, dict)
     assert data["count"] == 31
     tags = [entry["tag"] for entry in data["blocks"]]
@@ -399,8 +400,9 @@ async def test_get_block_schema_tool_bundled_and_native() -> None:
     mock_auth()
     mcp = build_server(make_settings())  # catalog reads work without a site
     async with Client(mcp) as client:
-        bundled = (await client.call_tool("get_block_schema", {"tag": "media-image"})).data
-        native = (await client.call_tool("get_block_schema", {"tag": "p"})).data
+        bundled_result = await client.call_tool("get_block_schema", {"tag": "media-image"})
+        bundled = bundled_result.structured_content
+        native = (await client.call_tool("get_block_schema", {"tag": "p"})).structured_content
     assert isinstance(bundled, dict)
     assert bundled["tag"] == "media-image"
     assert bundled["title"] == "Enhanced Image"

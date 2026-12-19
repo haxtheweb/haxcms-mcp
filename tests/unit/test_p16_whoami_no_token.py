@@ -61,7 +61,7 @@ async def test_whoami_result_contains_no_jwt_anywhere() -> None:
         async with Client(mcp) as client:
             result = await client.call_tool("whoami", {})
 
-    data = result.data
+    data = result.structured_content
     assert data["authenticated"] is True
     assert data["user"] == "admin"
     assert data["session"] == {"authenticated": True, "user": "admin"}

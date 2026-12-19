@@ -22,9 +22,11 @@ the per-site API are the contract ([ADR-0001](docs/adr/0001-http-wrapper-over-ru
 
 **What the agent gets**
 
-- **117 tools** — sites, outline, pages, blocks (typed `add_*` tools for the Core Blocks plus the
-  generic catalog-driven `add_block`), files, settings, imports, twelve format converters, and
-  exports. Full reference: [`docs/tools.md`](docs/tools.md).
+- **111 tools** — sites, outline, pages, blocks (the catalog-driven `add_block`, with 37 typed
+  `add_*` tools for the Core Blocks available opt-in), files, settings, imports, twelve format
+  converters, exports, and site upkeep: the 30-day page trash, archived sites, jobs, plugins,
+  link checks, lineage, revision compares, site-wide find and replace, and block usage. Full
+  reference: [`docs/tools.md`](docs/tools.md).
 - **Resources** — `haxcms://sites`, `haxcms://sites/{site}`, `haxcms://sites/{site}/outline`,
   `haxcms://sites/{site}/pages/{id_or_slug}`, `haxcms://catalog/blocks`,
   `haxcms://catalog/blocks/{tag}`.
@@ -67,6 +69,7 @@ and that folder must not be able to reconfigure it. To keep settings in a file, 
 | `DEFAULT_SITE` | unset | Site used by site-scoped tools when no `site` argument is passed |
 | `NO_AUTH` | `false` | Instance runs with `HAXCMS_DISABLE_JWT_CHECKS`; send no auth headers |
 | `READ_ONLY` | `false` | Read-Only Mode: every non-read-only tool is rejected |
+| `TYPED_BLOCK_TOOLS` | `false` | List the 37 typed `add_<block>` tools (`add_video`, `add_multiple_choice`, ...). Off by default: `add_block` + `get_block_schema` cover the same blocks, and the typed tools are about a third of `tools/list`, which clients load into the model's context |
 | `DENY_TOOLS` | none | Comma-separated tool names to unregister at startup (e.g. `archive_site,delete_page`); an unknown name fails startup. See [docs/tools.md](docs/tools.md) for the names |
 | `RATE_LIMIT_RPS` | `4` | Outbound Budget refill rate (requests/second to HAXcms) |
 | `RATE_LIMIT_BURST` | `8` | Outbound Budget capacity |

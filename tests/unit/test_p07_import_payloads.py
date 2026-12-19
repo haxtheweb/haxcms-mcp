@@ -159,11 +159,11 @@ async def test_import_document_unknown_kind_is_local() -> None:
     with pytest.raises(HaxcmsMcpError) as excinfo:
         async with HaxcmsClient(make_settings()) as client:
             await system_api.import_document(
-                client, "odt", filename="x.odt", content=b"x", mimetype="application/x-odt"
+                client, "rtf", filename="x.rtf", content=b"x", mimetype="application/rtf"
             )
     error = excinfo.value
     assert error.code is ErrorCode.INVALID_ARGUMENT
-    assert "odt" in error.message
+    assert "rtf" in error.message
     assert "docx" in (error.hint or "")
     assert route.call_count == 0
 

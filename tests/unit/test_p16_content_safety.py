@@ -217,7 +217,7 @@ async def test_typed_media_tools_refuse_script_schemes(tool: str, args: dict[str
     mock_catalog_offline()
     fake = FakeSite("<p>One.</p>")
     fake.install()
-    mcp = build_server(make_settings(default_site="demo"))
+    mcp = build_server(make_settings(default_site="demo", typed_block_tools=True))
     async with Client(mcp) as client:
         with pytest.raises(ToolError, match=r"\[INVALID_ARGUMENT\].*refused URL scheme"):
             await client.call_tool(tool, {"page": "songlines", **args})
@@ -266,7 +266,7 @@ async def test_set_page_content_strips_scripts_and_handlers_before_patch() -> No
                     '<a href="javascript:alert(1)">bad</a><a href="https://x.y">good</a>',
                 },
             )
-        ).data
+        ).structured_content
     body = fake.last_body
     assert "<script" not in body and "onclick" not in body and "javascript:" not in body
     assert "<p>Kept <em>rich</em>.</p>" in body

@@ -26,7 +26,7 @@ pytestmark = pytest.mark.integration
 
 def _registry_flags() -> dict[str, bool]:
     """name -> read_only_hint for every registered tool (offline; annotations only)."""
-    server = build_server(Settings(base_url="http://registry.invalid"))
+    server = build_server(Settings(base_url="http://registry.invalid", typed_block_tools=True))
     tools = asyncio.run(server.list_tools())
     return {tool.name: bool(tool.annotations and tool.annotations.read_only_hint) for tool in tools}
 
@@ -44,6 +44,7 @@ async def ro_client(haxcms: HaxcmsRuntime) -> AsyncIterator[Client]:
         username=haxcms.username,
         password=haxcms.password,
         read_only=True,
+        typed_block_tools=True,
     )
     server = build_server(settings)
     async with Client(server) as client:
@@ -69,8 +70,8 @@ async def test_every_write_tool_is_refused(tool_name: str, ro_client: Client) ->
 
 async def test_read_only_tools_pass_the_gate(ro_client: Client) -> None:
     result = await ro_client.call_tool("whoami", {})
-    assert result.data["read_only"] is True
-    assert result.data["authenticated"] is True
+    assert result.structured_content["read_only"] is True
+    assert result.structured_content["authenticated"] is True
 
     sites = await ro_client.call_tool("list_sites", {})
-    assert isinstance(sites.data["sites"], list)
+    assert isinstance(sites.structured_content["sites"], list)

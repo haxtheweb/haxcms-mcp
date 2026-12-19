@@ -330,10 +330,18 @@ async def update_page_details(
 
 
 async def delete_page(client: HaxcmsClient, site: str, page: str) -> Item:
-    """Delete one page; orphaned children re-parent to the root (the folder stays on disk)."""
+    """Delete one page into the site's trash; its children move up one level into its place.
+
+    The returned record carries `trash_id` (an extra field) when HAXcms reports one: the id
+    restore_deleted_page takes to bring the page back within 30 days.
+    """
     item = await find_page(client, site, page)
     data = await site_api.delete_item(client, site, item.id or page)
-    return Item.from_api(data)
+    deleted = Item.from_api(data)
+    trash_id = data.get("trashId")
+    if isinstance(trash_id, str) and trash_id:
+        deleted.trash_id = trash_id  # type: ignore[attr-defined]  # extra="allow"
+    return deleted
 
 
 async def list_page_revisions(

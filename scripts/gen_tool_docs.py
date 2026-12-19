@@ -34,10 +34,22 @@ _NO_DEFAULT = "—"
 _MARKER_LINES = {"args", "arguments", "returns", "raises", "yields", "example", "examples"}
 
 
+OPT_IN_NOTE = (
+    "_Opt-in: listed only when `HAXCMS_MCP_TYPED_BLOCK_TOOLS=true`; `add_block` "
+    "covers the same blocks by default._"
+)
+
+
 def collect_tools() -> list[Any]:
-    """Every registered Tool, alphabetically (fresh in-process registry, no network)."""
-    server = build_server(Settings(base_url="http://docs.invalid"))
+    """Every Tool the server can register (opt-in ones included), alphabetically."""
+    server = build_server(Settings(base_url="http://docs.invalid", typed_block_tools=True))
     return sorted(asyncio.run(server.list_tools()), key=lambda tool: tool.name)
+
+
+def default_tool_names() -> set[str]:
+    """Tools a server lists with default settings (the rest are opt-in)."""
+    server = build_server(Settings(base_url="http://docs.invalid"))
+    return {tool.name for tool in asyncio.run(server.list_tools())}
 
 
 def first_paragraph(description: str | None) -> str:
@@ -112,11 +124,13 @@ def _parameter_table(tool: Any) -> list[str]:
     return lines
 
 
-def _tool_section(tool: Any) -> list[str]:
+def _tool_section(tool: Any, opt_in: bool = False) -> list[str]:
     lines = [f"## `{tool.name}`", ""]
     summary = first_paragraph(tool.description)
     if summary:
         lines.extend([summary, ""])
+    if opt_in:
+        lines.extend([OPT_IN_NOTE, ""])
     lines.extend([_annotations_line(tool), ""])
     lines.extend(_parameter_table(tool))
     return lines
@@ -125,6 +139,8 @@ def _tool_section(tool: Any) -> list[str]:
 def build_docs_text() -> str:
     """The full docs/tools.md text, deterministic byte-for-byte."""
     tools = collect_tools()
+    default = default_tool_names()
+    opt_in = len(tools) - sum(1 for t in tools if t.name in default)
     read_only = sum(1 for t in tools if t.annotations and t.annotations.read_only_hint)
     destructive = sum(1 for t in tools if t.annotations and t.annotations.destructive_hint)
     lines = [
@@ -133,12 +149,13 @@ def build_docs_text() -> str:
         GENERATED_NOTE,
         "",
         f"`haxcms-mcp` {__version__} — {len(tools)} tools "
-        f"({read_only} read-only, {destructive} destructive).",
+        f"({read_only} read-only, {destructive} destructive); {len(tools) - opt_in} are "
+        f"listed by default and {opt_in} are opt-in (`HAXCMS_MCP_TYPED_BLOCK_TOOLS=true`).",
         "",
         "## Index",
         "",
-        "| Tool | Title | Read-only | Destructive | Idempotent |",
-        "| --- | --- | --- | --- | --- |",
+        "| Tool | Title | Read-only | Destructive | Idempotent | Default |",
+        "| --- | --- | --- | --- | --- | --- |",
     ]
     for tool in tools:
         annotations = tool.annotations
@@ -152,13 +169,14 @@ def build_docs_text() -> str:
             if annotations is not None
             else ("", "", "")
         )
+        listed = "yes" if tool.name in default else "opt-in"
         lines.append(
             f"| [`{tool.name}`](#{tool.name.lower()}) | {title} | "
-            f"{flags[0]} | {flags[1]} | {flags[2]} |"
+            f"{flags[0]} | {flags[1]} | {flags[2]} | {listed} |"
         )
     lines.append("")
     for tool in tools:
-        lines.extend(_tool_section(tool))
+        lines.extend(_tool_section(tool, opt_in=tool.name not in default))
         lines.append("")
     return "\n".join(lines).rstrip("\n") + "\n"
 

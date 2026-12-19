@@ -49,6 +49,7 @@ RECORD: dict[str, Any] = {
 
 
 def make_settings(**kwargs: object) -> Settings:
+    kwargs.setdefault("typed_block_tools", True)
     return Settings(base_url=BASE, username="envuser", password="envpass", **kwargs)  # type: ignore[arg-type]
 
 
@@ -117,7 +118,7 @@ async def call_typed(
     mcp = build_server(make_settings(default_site="demo"))
     async with Client(mcp) as client:
         result = await client.call_tool(tool, {"page": "songlines", **args})
-    return result.data, fake
+    return result.structured_content, fake
 
 
 async def call_typed_error(

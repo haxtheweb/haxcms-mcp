@@ -31,6 +31,8 @@ BASE = "http://hax.invalid"
 
 
 def make_settings(**kwargs: object) -> Settings:
+    # the whole registry, opt-in typed block tools included
+    kwargs.setdefault("typed_block_tools", True)
     return Settings(base_url=BASE, **kwargs)  # type: ignore[arg-type]
 
 

@@ -69,6 +69,10 @@ class Settings(BaseSettings):
     # Tool names to unregister at startup (comma-separated), e.g. "archive_site,delete_page":
     # an operator can narrow the surface an agent sees without forking the server.
     deny_tools: Annotated[list[str], NoDecode] = Field(default_factory=list)
+    # The 37 typed add_<block> tools (add_video, add_multiple_choice, ...) repeat what
+    # add_block + get_block_schema already do and are about a third of tools/list, which
+    # every client loads into the model's context. Off by default; set true to expose them.
+    typed_block_tools: bool = False
     rate_limit_rps: float = 4.0
     rate_limit_burst: int = 8
     rate_limit_max_wait_s: float = 30.0

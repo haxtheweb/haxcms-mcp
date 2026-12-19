@@ -96,7 +96,7 @@ async def test_tutorial_smoke_over_stdio(stdio: tuple[Client, Path], haxcms: Hax
 
     async def call(name: str, /, **arguments: Any) -> Any:
         result = await client.call_tool(name, arguments)
-        return result.data
+        return result.structured_content
 
     # --- 1. login (env credentials) -> whoami shows the user ---------------------------
     me = await call("whoami")
@@ -317,7 +317,7 @@ async def test_http_transport_variant(
     )
     async with HttpMcpProcess(env, log_dir=tmp) as proc, Client(proc.url) as client:
         me = await client.call_tool("whoami", {})
-        assert me.data["authenticated"] is True
-        assert me.data["user"] == haxcms.username
+        assert me.structured_content["authenticated"] is True
+        assert me.structured_content["user"] == haxcms.username
         sites = await client.call_tool("list_sites", {})
-        assert isinstance(sites.data["sites"], list)
+        assert isinstance(sites.structured_content["sites"], list)

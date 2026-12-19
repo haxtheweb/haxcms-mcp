@@ -29,7 +29,16 @@ from pydantic import BaseModel, ConfigDict, Field
 from haxcms_mcp.errors import ErrorCode, HaxcmsMcpError
 from haxcms_mcp.models.item import Item
 
-IMPORT_KINDS: Final[tuple[str, ...]] = ("docx", "pptx", "html", "xlsx", "pdf")
+IMPORT_KINDS: Final[tuple[str, ...]] = (
+    "docx",
+    "pptx",
+    "html",
+    "xlsx",
+    "pdf",
+    "md",
+    "odt",
+    "odp",
+)
 
 # The server enforces EXTENSIONS (importDocx regexes .docx and checks zip magic; the
 # html platform allow-lists .html/.htm), so legacy binaries (.doc/.xls/.ppt — never
@@ -42,6 +51,12 @@ KIND_BY_EXTENSION: Final[dict[str, str]] = {
     ".htm": "html",
     ".xlsx": "xlsx",
     ".pdf": "pdf",
+    # importMd reads plain text as Markdown, so `#` headings in a .txt become pages
+    ".md": "md",
+    ".markdown": "md",
+    ".txt": "md",
+    ".odt": "odt",
+    ".odp": "odp",
 }
 
 KIND_BY_MIMETYPE: Final[dict[str, str]] = {
@@ -51,11 +66,17 @@ KIND_BY_MIMETYPE: Final[dict[str, str]] = {
     "text/html": "html",
     "application/xhtml+xml": "html",
     "application/pdf": "pdf",
+    "text/markdown": "md",
+    "text/x-markdown": "md",
+    "text/plain": "md",
+    "application/vnd.oasis.opendocument.text": "odt",
+    "application/vnd.oasis.opendocument.presentation": "odp",
 }
 
 _KIND_HINT: Final[str] = (
     "supported document kinds: docx (.docx), pptx (.pptx), html (.html/.htm), "
-    "xlsx (.xlsx), pdf (.pdf) — detected from the filename extension or mimetype"
+    "xlsx (.xlsx), pdf (.pdf), md (.md/.markdown/.txt), odt (.odt), odp (.odp) — "
+    "detected from the filename extension or mimetype"
 )
 
 

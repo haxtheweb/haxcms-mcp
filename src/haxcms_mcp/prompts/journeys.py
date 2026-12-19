@@ -73,9 +73,8 @@ elements). Before using an unfamiliar element:
 - `get_block_schema` returns one tag's attributes, slots and defaults;
 - the resources haxcms://catalog/blocks and haxcms://catalog/blocks/{{tag}} expose the same
   catalog for reading.
-Prefer the typed `add_paragraph` / `add_heading` / `add_image` / `add_video` / ... tools
-for Core Blocks — they validate arguments and know the attribute names; fall back to the
-generic `add_block` for anything else, and edit with `update_block`, `set_block_text`,
+Add any block with `add_block` (a tag, its attributes and inner HTML; it validates them against
+the catalog before saving), and edit with `update_block`, `set_block_text`,
 `replace_block`, `move_block` or `remove_block`.
 
 {_ANCHORS}
@@ -113,8 +112,9 @@ server for reuse via `create_site_from_skeleton`.
         media_section = (
             f"\nMEDIA (use in order, matching each item to the brief):\n{media_lines}\n"
             "Local paths go through `add_image_from_file` (it uploads and embeds in one\n"
-            "call); remote image URLs go through `add_image`; video/audio URLs go through\n"
-            "`add_video` / `add_audio`.\n"
+            "call); remote image URLs go through `add_block` with tag `media-image`;\n"
+            "video/audio URLs through `add_block` with `video-player` / `audio-player`\n"
+            "(check attributes with `get_block_schema`).\n"
             if media
             else ""
         )
@@ -128,12 +128,10 @@ Follow the tutorial sequence — structure first, then media, then verify:
 1. `create_page` (title="{page_title}", site="{site}") — note the returned id and slug.
 2. If the brief implies a description or a specific slug, set them now with
    `update_page_details`.
-3. Lay down the prose: one `add_paragraph` per paragraph, in order (the default append
-   placement keeps sequence). Inline markup inside the text is parsed as HTML.
-4. Add section headings with `add_heading` (level 2 by default). To place a heading above
-   an existing paragraph, anchor on that paragraph's text with placement "before" — or
-   follow the tutorial trick: `add_paragraph` after the anchor, then `replace_block` to
-   turn it into the heading.
+3. Lay down the prose: one `add_block` (tag "p", the text as its inner HTML) per paragraph,
+   in order (the default append placement keeps sequence). Inline markup is kept.
+4. Add section headings with `add_block` (tag "h2", or "h3" below it). To place a heading
+   above an existing paragraph, anchor on that paragraph's text with placement "before".
 5. Place the media where the brief calls for it, anchoring on the neighbouring text
    (placement "after"/"before"). {_A11Y}
 6. External links: `add_link` (anchor on the sentence the link belongs to, with its
@@ -187,10 +185,10 @@ Scaffold the course site "{site_name}" (theme "{theme}") from this outline:
 Import the document "{source}" into a new site named "{site_name}", then polish it:
 
 1. `create_site_from_document` (name="{site_name}", source="{source}") — supported
-   sources: .docx, .pptx, .html/.htm, .xlsx, .pdf documents (local path, http(s) URL,
-   data: or base64:). The heading structure of the document becomes the site outline;
-   inline images become site files. READ the returned name — a duplicate request
-   silently creates "<name>-1".
+   sources: .docx, .pptx, .html/.htm, .xlsx, .pdf, .md/.txt, .odt, .odp documents
+   (local path, http(s) URL, data: or base64:). The heading structure of the document
+   becomes the site outline; inline images become site files. READ the returned name —
+   a duplicate request silently creates "<name>-1".
 2. `get_outline` on the new site: the document's heading tree, with the imported pages
    in outline order. Note every page id.
 3. POLISH each page:

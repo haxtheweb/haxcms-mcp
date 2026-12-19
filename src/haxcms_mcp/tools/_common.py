@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import re
+from typing import Any
 
 import mcp_types
+from pydantic import BaseModel
 
 from haxcms_mcp.errors import ErrorCode, HaxcmsMcpError
 from haxcms_mcp.services.sites import validate_site_name
@@ -34,6 +36,29 @@ def tool_annotations(
         idempotent_hint=idempotent,
         open_world_hint=open_world,
     )
+
+
+def _relax(node: Any) -> Any:
+    """Drop `required` everywhere: results are dumped with exclude_none (PLAN §5), so a
+    field the model holds as None is absent on the wire, and a client that validates
+    structured content against the schema must not reject that. Generated `title` labels
+    and `default`s are dropped too: they say nothing about a result and cost context."""
+    if isinstance(node, dict):
+        return {
+            k: _relax(v)
+            for k, v in node.items()
+            if k not in ("required", "default") and not (k == "title" and isinstance(v, str))
+        }
+    if isinstance(node, list):
+        return [_relax(v) for v in node]
+    return node
+
+
+def output_schema_for(model: type[BaseModel]) -> dict[str, Any]:
+    """A tool `outputSchema` describing what `dump_model(model)` puts on the wire."""
+    schema: dict[str, Any] = _relax(model.model_json_schema(mode="serialization"))
+    schema["type"] = "object"
+    return schema
 
 
 # Page content read back from HAXcms is authored (possibly by other people) and may contain

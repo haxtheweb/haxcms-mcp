@@ -48,6 +48,8 @@ def server_env(
     """os.environ plus the HAXCMS_MCP_* settings for one spawned server."""
     env = dict(os.environ)
     env["HAXCMS_MCP_BASE_URL"] = base_url
+    # the journeys use the opt-in typed add_<block> tools
+    env.setdefault("HAXCMS_MCP_TYPED_BLOCK_TOOLS", "true")
     if username is not None:
         env["HAXCMS_MCP_USERNAME"] = username
     if password is not None:

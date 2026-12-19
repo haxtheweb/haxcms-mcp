@@ -68,5 +68,10 @@ async def test_theme_settings_round_trip(
     assert ErrorCode.INVALID_ARGUMENT.value in refused
     assert stored.read_text(encoding="utf-8") == before
 
-    missing = await mcp.call_error("get_theme_settings", theme="clean-one", site=site)
+    # a theme with no settings form answers an empty form (site-spec getThemeSettings);
+    # only a theme the site doesn't know is NOT_FOUND
+    empty = await mcp.call("get_theme_settings", theme="clean-one", site=site)
+    assert empty["fields"] == [] and empty["values"] == {}
+    assert empty["saved"] is False
+    missing = await mcp.call_error("get_theme_settings", theme="no-such-theme", site=site)
     assert ErrorCode.NOT_FOUND.value in missing

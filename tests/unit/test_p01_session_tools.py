@@ -70,7 +70,7 @@ def mock_session_probe() -> respx.Route:
 
 async def call(server: FastMCP, tool: str, **arguments: Any) -> Any:
     async with Client(server) as client:
-        return (await client.call_tool(tool, arguments)).data
+        return (await client.call_tool(tool, arguments)).structured_content
 
 
 async def call_error(server: FastMCP, tool: str, **arguments: Any) -> str:
@@ -93,7 +93,7 @@ async def test_login_posts_credentials_and_whoami_reports_the_user() -> None:
     async with Client(server) as client:
         result = await client.call_tool("login", {"username": "author", "password": password})
         assert result.data == {"user": "author", "expires_in_s": 900}
-        who = (await client.call_tool("whoami", {})).data
+        who = (await client.call_tool("whoami", {})).structured_content
 
     assert json.loads(login_route.calls.last.request.content) == {
         "username": "author",

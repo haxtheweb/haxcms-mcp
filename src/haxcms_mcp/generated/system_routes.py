@@ -396,6 +396,16 @@ def haxiam_add_user_access() -> Route:
     )
 
 
+def haxiam_list_user_access() -> Route:
+    """POST /system/api/v1/haxiamListUserAccess"""
+    return Route(
+        "haxiamListUserAccess",
+        "POST",
+        "/system/api/v1/haxiamListUserAccess",
+        "bearer+user",
+    )
+
+
 def system_status_get() -> Route:
     """GET /system/api/v1/status - Return system status and environment diagnostics"""
     return Route(
@@ -1337,6 +1347,7 @@ OPERATIONS: dict[str, tuple[str, str, str]] = {
         "bearer+site",
     ),
     "haxiamAddUserAccess": ("POST", "/system/api/v1/haxiamAddUserAccess", "bearer+user"),
+    "haxiamListUserAccess": ("POST", "/system/api/v1/haxiamListUserAccess", "bearer+user"),
     "systemStatusGet": ("GET", "/system/api/v1/status", "bearer+user"),
     "systemStatusPost": ("POST", "/system/api/v1/status", "bearer+user"),
     "systemVersionGet": ("GET", "/system/api/v1/system/version", "bearer+user"),

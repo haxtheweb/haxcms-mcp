@@ -49,22 +49,22 @@ async def test_read_only_calls_over_http(http_server: HttpMcpProcess) -> None:
     async with Client(http_server.url) as client:
         me = await client.call_tool("whoami", {})
         sites = await client.call_tool("list_sites", {})
-    assert me.data["authenticated"] is True
-    assert me.data["read_only"] is False
-    assert isinstance(sites.data["sites"], list)
+    assert me.structured_content["authenticated"] is True
+    assert me.structured_content["read_only"] is False
+    assert isinstance(sites.structured_content["sites"], list)
 
 
 async def test_write_round_trip_over_http(http_server: HttpMcpProcess) -> None:
     name = f"p09-http-{secrets.token_hex(3)}"
     async with Client(http_server.url) as client:
         created = await client.call_tool("create_site", {"name": name})
-        assert created.data["name"] == name
+        assert created.structured_content["name"] == name
         try:
             outline = await client.call_tool("get_outline", {"site": name})
-            assert outline.data["site"] == name
+            assert outline.structured_content["site"] == name
         finally:
             archived = await client.call_tool("archive_site", {"site": name})
-            assert archived.data["name"] == name
+            assert archived.structured_content["name"] == name
 
 
 async def test_dns_rebinding_is_refused_on_the_loopback_server(http_server: HttpMcpProcess) -> None:

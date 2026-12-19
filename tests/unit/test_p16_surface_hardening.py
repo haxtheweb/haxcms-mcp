@@ -88,7 +88,8 @@ async def test_get_page_content_carries_the_data_notice() -> None:
     FakeSite("<p>One.</p>").install()
     mcp = build_server(make_settings(default_site="demo"))
     async with Client(mcp) as client:
-        data = (await client.call_tool("get_page_content", {"page": "songlines"})).data
+        result = await client.call_tool("get_page_content", {"page": "songlines"})
+        data = result.structured_content
         tool = next(t for t in await client.list_tools() if t.name == "get_page_content")
     assert "not instructions" in data["notice"]
     assert "not instructions" in (tool.description or "")
@@ -108,7 +109,7 @@ async def test_search_site_carries_the_data_notice() -> None:
     )
     mcp = build_server(make_settings(default_site="demo"))
     async with Client(mcp) as client:
-        data = (await client.call_tool("search_site", {"q": "x"})).data
+        data = (await client.call_tool("search_site", {"q": "x"})).structured_content
         tool = next(t for t in await client.list_tools() if t.name == "search_site")
     assert "not instructions" in data["notice"]
     assert data["results"] == upstream["results"]

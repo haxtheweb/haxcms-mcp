@@ -87,7 +87,7 @@ async def test_export_my_course_as_a_zip_and_the_lesson_as_pdf(
             assert document.suffix == ".docx"
             assert document.read_bytes()[:2] == b"PK"
         else:
-            document = Path(result.data["path"])
+            document = Path(result.structured_content["path"])
             assert document.suffix == ".pdf"
             assert document.read_bytes().startswith(b"%PDF")
 

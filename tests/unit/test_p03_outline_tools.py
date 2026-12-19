@@ -131,7 +131,7 @@ class FakeOutline:
 async def call(settings: Settings, tool: str, **arguments: Any) -> Any:
     async with Client(build_server(settings)) as client:
         result = await client.call_tool(tool, arguments)
-    return result.data
+    return result.structured_content
 
 
 async def call_error(settings: Settings, tool: str, **arguments: Any) -> str:

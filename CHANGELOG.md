@@ -7,7 +7,32 @@ hand-written from `git log` for the initial release (PLAN T9.6).
 
 ## [Unreleased]
 
+### Changed
+
+- The 37 typed `add_<block>` tools are opt-in (`HAXCMS_MCP_TYPED_BLOCK_TOOLS=true`):
+  `tools/list` drops from 129 tools to 111 including the new ones. The prompts use `add_block`.
+- MCP 2026-07-28: list results carry a one-hour `ttlMs` (site resource reads stay `0`), and
+  `subscriptions/listen` is off, so `listChanged` / `resources.subscribe` are no longer
+  advertised: nothing ever changed or notified.
+- `delete_page` describes the trash (children move up one level; 30 days to restore) and
+  returns `trash_id`; `archive_site` points at `restore_archived_site`.
+- Specs re-synced from haxcms-nodejs main (`/x/api/v1/publishing`, `haxiamListUserAccess`).
+
 ### Added
+
+- Site upkeep tools (haxtheweb/issues#3553): `list_trash`, `restore_deleted_page`,
+  `purge_deleted_page`, `empty_trash`; `list_archived_sites`, `restore_archived_site`;
+  `list_jobs`, `get_job`, `cancel_job`; `list_plugins`, `enable_plugin`, `disable_plugin`,
+  `get_plugin_settings`, `save_plugin_settings` (secret fields are refused: secrets never pass
+  through an agent); `check_links`, `get_site_lineage`, `compare_page_revisions`,
+  `replace_text_in_site` (preview first, never touches locked pages) and `find_block_usage`.
+- `import_document` and `create_site_from_document` take Markdown (`.md`, `.markdown`, `.txt`)
+  and OpenDocument (`.odt`, `.odp`) files.
+- Server `instructions`, `websiteUrl` and icons; argument completion for the resource
+  templates (`{site}`, `{id_or_slug}`, `{tag}`).
+- Real `outputSchema`s for the tools that return one record (pages, sites, settings, files,
+  exports, imports, blocks, templates, regions and every new tool). FastMCP clients now get a
+  typed object in `.data`; the JSON in `structuredContent` is unchanged.
 
 - `update_author_info` takes `attribution` (opt in to credit when the site is remixed;
   haxtheweb/issues#2743) and `get_site_settings` reports it. HAXcms keeps it on while the site

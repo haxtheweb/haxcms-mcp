@@ -3,7 +3,8 @@
 The Site is switched to a theme of its own that names a settings form (the GeoCities
 pattern: `metadata.theme.settings` pointing into `custom/`), then: the form and defaults
 read back, a save lands in `_config/themes/<element>.json` with the values in effect, an
-unknown setting is refused with nothing written, and a theme without a form is NOT_FOUND.
+unknown setting is refused with nothing written, a theme without a form reads as an empty form
+and refuses a save, and an unknown theme is NOT_FOUND.
 """
 
 from __future__ import annotations
@@ -75,3 +76,8 @@ async def test_theme_settings_round_trip(
     assert empty["saved"] is False
     missing = await mcp.call_error("get_theme_settings", theme="no-such-theme", site=site)
     assert ErrorCode.NOT_FOUND.value in missing
+    # nothing can be saved for a theme with no settings form
+    no_form = await mcp.call_error(
+        "save_theme_settings", values={"tagline": "x"}, theme="clean-one", site=site
+    )
+    assert ErrorCode.NOT_FOUND.value in no_form

@@ -668,7 +668,8 @@ async def delete_record(
 # --- theme settings (haxtheweb/issues#3467) ------------------------------------------------
 # A theme's own settings form and this Site's values for it, kept in the Site's
 # `_config/themes/<element>.json` (json-outline-schema ENTITIES.md, "Theme settings"). Reading
-# is public; saving needs the site token. A theme without a form (or not known) is 404.
+# is public; saving needs the site token. Reading a known theme with no form answers an empty
+# form (200); an unknown theme is 404, and so is saving to a theme with no form.
 
 
 async def get_theme_settings(client: HaxcmsClient, site: str, theme: str) -> dict[str, Any]:

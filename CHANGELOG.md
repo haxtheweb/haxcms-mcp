@@ -17,6 +17,8 @@ hand-written from `git log` for the initial release (PLAN T9.6).
 - `delete_page` describes the trash (children move up one level; 30 days to restore) and
   returns `trash_id`; `archive_site` points at `restore_archived_site`.
 - Specs re-synced from haxcms-nodejs main (`/x/api/v1/publishing`, `haxiamListUserAccess`).
+- `get_theme_settings` on a theme with no settings form returns an empty form instead of
+  NOT_FOUND, following HAXcms (haxtheweb/issues#3542 E6); an unknown theme is still NOT_FOUND.
 
 ### Added
 

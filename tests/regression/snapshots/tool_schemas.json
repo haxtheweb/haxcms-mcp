@@ -5318,7 +5318,7 @@
       "read_only_hint": true,
       "title": "Get theme settings"
     },
-    "description": "Read a theme's settings form and the values in effect for this Site.\n\n`theme` is a theme element name; left out, the Site's active theme. `fields` is the\nform (`property`, `title`, `description`, `input_method`: textfield, textarea, url,\nemail, colorpicker, number, boolean or select, with `options` for select). `values`\nare the theme's defaults with what the Site saved over them; `saved` says whether it\nsaved any. A theme without settings is NOT_FOUND.",
+    "description": "Read a theme's settings form and the values in effect for this Site.\n\n`theme` is a theme element name; left out, the Site's active theme. `fields` is the\nform (`property`, `title`, `description`, `input_method`: textfield, textarea, url,\nemail, colorpicker, number, boolean or select, with `options` for select). `values`\nare the theme's defaults with what the Site saved over them; `saved` says whether it\nsaved any. A theme with no settings form answers an empty form (no `fields`, no\n`values`, `saved` false); a theme the Site doesn't know is NOT_FOUND.",
     "parameters": {
       "additionalProperties": false,
       "properties": {
@@ -6757,7 +6757,7 @@
       "read_only_hint": false,
       "title": "Save theme settings"
     },
-    "description": "Save values for a theme's settings; returns the values now in effect.\n\n`values` holds only the settings to change, by `property` from get_theme_settings;\nnull or \"\" puts a setting back to its default. HAXcms checks each value against the\ntheme's form: a setting the form doesn't have, or a value it refuses (text too long,\nnot one of a select's options), is INVALID_ARGUMENT and nothing is written. Booleans\nalso take \"true\"/\"false\", numbers take numeric strings.",
+    "description": "Save values for a theme's settings; returns the values now in effect.\n\n`values` holds only the settings to change, by `property` from get_theme_settings;\nnull or \"\" puts a setting back to its default. HAXcms checks each value against the\ntheme's form: a setting the form doesn't have, or a value it refuses (text too long,\nnot one of a select's options), is INVALID_ARGUMENT and nothing is written. Booleans\nalso take \"true\"/\"false\", numbers take numeric strings. A theme with no settings form\nhas nothing to save: NOT_FOUND.",
     "parameters": {
       "additionalProperties": false,
       "properties": {

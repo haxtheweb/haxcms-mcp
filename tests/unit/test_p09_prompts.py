@@ -104,8 +104,8 @@ async def test_build_page_from_brief_mirrors_the_tutorial_order() -> None:
     steps = [
         "`create_page`",
         "`update_page_details`",
-        "`add_paragraph`",
-        "`add_heading`",
+        '`add_block` (tag "p"',
+        '`add_block` (tag "h2"',
         "`add_link`",
         "`get_page_blocks`",
     ]
@@ -113,8 +113,8 @@ async def test_build_page_from_brief_mirrors_the_tutorial_order() -> None:
     assert positions == sorted(positions)
 
     # the media tools are named, with the accessibility trio
-    assert "`add_image_from_file`" in text and "`add_image`" in text
-    assert "`add_video`" in text
+    assert "`add_image_from_file`" in text and "`media-image`" in text
+    assert "`video-player`" in text
 
 
 async def test_build_page_from_brief_renders_without_media() -> None:

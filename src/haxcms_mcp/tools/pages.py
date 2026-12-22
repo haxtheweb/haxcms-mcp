@@ -9,14 +9,24 @@ from fastmcp import FastMCP
 from haxcms_mcp.client import HaxcmsClient
 from haxcms_mcp.config import Settings
 from haxcms_mcp.models.common import dump_model
+from haxcms_mcp.models.item import Item, ItemCollection
+from haxcms_mcp.models.revision import RevisionDetail
 from haxcms_mcp.services import pages as pages_service
-from haxcms_mcp.tools._common import CONTENT_IS_DATA, resolve_site, tool_annotations
+from haxcms_mcp.tools._common import (
+    CONTENT_IS_DATA,
+    output_schema_for,
+    resolve_site,
+    tool_annotations,
+)
 
 
 def register_pages_tools(mcp: FastMCP, settings: Settings, client: HaxcmsClient) -> None:
     """Register the eleven page tools on the FastMCP app."""
 
-    @mcp.tool(annotations=tool_annotations("List pages", read_only=True))
+    @mcp.tool(
+        annotations=tool_annotations("List pages", read_only=True),
+        output_schema=output_schema_for(ItemCollection),
+    )
     async def list_pages(
         parent: str | None = None,
         ancestor: str | None = None,
@@ -54,7 +64,10 @@ def register_pages_tools(mcp: FastMCP, settings: Settings, client: HaxcmsClient)
         )
         return dump_model(collection)
 
-    @mcp.tool(annotations=tool_annotations("Get page", read_only=True))
+    @mcp.tool(
+        annotations=tool_annotations("Get page", read_only=True),
+        output_schema=output_schema_for(Item),
+    )
     async def get_page(
         page: str, include_content: bool = False, site: str | None = None
     ) -> dict[str, Any]:
@@ -70,7 +83,10 @@ def register_pages_tools(mcp: FastMCP, settings: Settings, client: HaxcmsClient)
         item = await pages_service.find_page(client, name, page, include_content=include_content)
         return dump_model(item)
 
-    @mcp.tool(annotations=tool_annotations("Create page", idempotent=False))
+    @mcp.tool(
+        annotations=tool_annotations("Create page", idempotent=False),
+        output_schema=output_schema_for(Item),
+    )
     async def create_page(
         title: str,
         parent: str | None = None,
@@ -124,7 +140,8 @@ def register_pages_tools(mcp: FastMCP, settings: Settings, client: HaxcmsClient)
         return {"count": len(created), "pages": [dump_model(item) for item in created]}
 
     @mcp.tool(
-        annotations=tool_annotations("Update page details", destructive=True, idempotent=True)
+        annotations=tool_annotations("Update page details", destructive=True, idempotent=True),
+        output_schema=output_schema_for(Item),
     )
     async def update_page_details(
         page: str,
@@ -168,14 +185,17 @@ def register_pages_tools(mcp: FastMCP, settings: Settings, client: HaxcmsClient)
         )
         return dump_model(item)
 
-    @mcp.tool(annotations=tool_annotations("Delete page", destructive=True))
+    @mcp.tool(
+        annotations=tool_annotations("Delete page", destructive=True),
+        output_schema=output_schema_for(Item),
+    )
     async def delete_page(page: str, site: str | None = None) -> dict[str, Any]:
-        """Delete one page (DESTRUCTIVE — confirm with the user first).
+        """Delete one page into the site's trash (DESTRUCTIVE — confirm with the user first).
 
-        Child pages are NOT deleted: they re-parent to the root level and move to the end of
-        the outline. The deletion is a git commit; an administrator can restore the page from
-        the site's history, but treat this as permanent. `page` is an id or slug. Returns the
-        deleted page's record.
+        Child pages are NOT deleted: they move up one level into the deleted page's place.
+        The page is kept in the trash for 30 days (outside the served site) and comes back
+        with restore_deleted_page; after that, or after purge_deleted_page / empty_trash, it
+        is gone. `page` is an id or slug. Returns the deleted page's record with `trash_id`.
         """
         name = resolve_site(site, settings.default_site)
         deleted = await pages_service.delete_page(client, name, page)
@@ -199,7 +219,10 @@ def register_pages_tools(mcp: FastMCP, settings: Settings, client: HaxcmsClient)
         revisions = [dump_model(revision) for revision in result.pop("revisions", [])]
         return {**result, "revisions": revisions}
 
-    @mcp.tool(annotations=tool_annotations("Get page revision", read_only=True))
+    @mcp.tool(
+        annotations=tool_annotations("Get page revision", read_only=True),
+        output_schema=output_schema_for(RevisionDetail),
+    )
     async def get_page_revision(
         page: str, revision: str, site: str | None = None
     ) -> dict[str, Any]:

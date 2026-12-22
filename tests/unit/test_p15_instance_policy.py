@@ -117,7 +117,7 @@ async def test_mcp_disabled_refuses_every_tool_but_server_info() -> None:
                 args = {"x": 1} if name == "fake_write" else {}
                 with pytest.raises(ToolError, match="MCP_DISABLED"):
                     await client.call_tool(name, args)
-            info = (await client.call_tool("get_server_info", {})).data
+            info = (await client.call_tool("get_server_info", {})).structured_content
     assert info["instance_mcp_policy"] == {
         "state": "published",
         "enabled": False,

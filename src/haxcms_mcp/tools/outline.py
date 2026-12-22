@@ -9,10 +9,10 @@ from fastmcp import FastMCP
 from haxcms_mcp.client import HaxcmsClient
 from haxcms_mcp.config import Settings
 from haxcms_mcp.models.common import dump_model
-from haxcms_mcp.models.item import OutlineNode
+from haxcms_mcp.models.item import Item, OutlineNode
 from haxcms_mcp.services import outline as outline_service
 from haxcms_mcp.services.outline import flatten
-from haxcms_mcp.tools._common import resolve_site, tool_annotations
+from haxcms_mcp.tools._common import output_schema_for, resolve_site, tool_annotations
 
 
 def _tree_payload(site: str, nodes: list[OutlineNode]) -> dict[str, Any]:
@@ -54,7 +54,10 @@ def register_outline_tools(mcp: FastMCP, settings: Settings, client: HaxcmsClien
         nodes = await outline_service.reorder_pages(client, name, parent, ordered_ids)
         return _tree_payload(name, nodes)
 
-    @mcp.tool(annotations=tool_annotations("Move page", idempotent=False))
+    @mcp.tool(
+        annotations=tool_annotations("Move page", idempotent=False),
+        output_schema=output_schema_for(Item),
+    )
     async def move_page(page: str, direction: str, site: str | None = None) -> dict[str, Any]:
         """Move one page a single step within the outline.
 
@@ -67,7 +70,10 @@ def register_outline_tools(mcp: FastMCP, settings: Settings, client: HaxcmsClien
         item = await outline_service.move_page(client, name, page, direction)
         return dump_model(item)
 
-    @mcp.tool(annotations=tool_annotations("Set page parent", idempotent=True))
+    @mcp.tool(
+        annotations=tool_annotations("Set page parent", idempotent=True),
+        output_schema=output_schema_for(Item),
+    )
     async def set_page_parent(
         page: str, parent: str | None = None, order: int | None = None, site: str | None = None
     ) -> dict[str, Any]:

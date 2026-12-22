@@ -16,14 +16,17 @@ from fastmcp import FastMCP
 from haxcms_mcp.client import HaxcmsClient
 from haxcms_mcp.config import Settings
 from haxcms_mcp.models.common import dump_model
+from haxcms_mcp.models.export import ExportArtifact, TemplateResult
 from haxcms_mcp.services.exports import service as exports_service
-from haxcms_mcp.tools._common import resolve_site, tool_annotations
+from haxcms_mcp.tools._common import output_schema_for, resolve_site, tool_annotations
 
 
 def register_export_tools(mcp: FastMCP, settings: Settings, client: HaxcmsClient) -> None:
     """Register the five Phase 8 export tools on the FastMCP app."""
 
-    @mcp.tool(annotations=tool_annotations("Export site"))
+    @mcp.tool(
+        annotations=tool_annotations("Export site"), output_schema=output_schema_for(ExportArtifact)
+    )
     async def export_site(format: str = "zip", site: str | None = None) -> dict[str, Any]:
         """Export a whole site into the Output Directory and return the file record.
 
@@ -40,7 +43,9 @@ def register_export_tools(mcp: FastMCP, settings: Settings, client: HaxcmsClient
         artifact = await exports_service.export_site(client, settings, name, format)
         return dump_model(artifact)
 
-    @mcp.tool(annotations=tool_annotations("Export page"))
+    @mcp.tool(
+        annotations=tool_annotations("Export page"), output_schema=output_schema_for(ExportArtifact)
+    )
     async def export_page(page: str, format: str = "md", site: str | None = None) -> dict[str, Any]:
         """Export ONE page into the Output Directory and return the file record.
 
@@ -55,7 +60,10 @@ def register_export_tools(mcp: FastMCP, settings: Settings, client: HaxcmsClient
         artifact = await exports_service.export_page(client, settings, name, page, format)
         return dump_model(artifact)
 
-    @mcp.tool(annotations=tool_annotations("Download site zip"))
+    @mcp.tool(
+        annotations=tool_annotations("Download site zip"),
+        output_schema=output_schema_for(ExportArtifact),
+    )
     async def download_site_zip(site: str | None = None) -> dict[str, Any]:
         """Download the whole site as a .zip archive into the Output Directory.
 
@@ -69,7 +77,10 @@ def register_export_tools(mcp: FastMCP, settings: Settings, client: HaxcmsClient
         artifact = await exports_service.export_site(client, settings, name, "zip")
         return dump_model(artifact)
 
-    @mcp.tool(annotations=tool_annotations("Save site as template"))
+    @mcp.tool(
+        annotations=tool_annotations("Save site as template"),
+        output_schema=output_schema_for(TemplateResult),
+    )
     async def save_site_as_template(site: str | None = None) -> dict[str, Any]:
         """Save the site SERVER-SIDE as a reusable skeleton template.
 
@@ -85,7 +96,10 @@ def register_export_tools(mcp: FastMCP, settings: Settings, client: HaxcmsClient
         result = await exports_service.save_site_as_template(client, name)
         return dump_model(result)
 
-    @mcp.tool(annotations=tool_annotations("Download site skeleton"))
+    @mcp.tool(
+        annotations=tool_annotations("Download site skeleton"),
+        output_schema=output_schema_for(ExportArtifact),
+    )
     async def download_site_skeleton(site: str | None = None) -> dict[str, Any]:
         """Download the site's skeleton JSON into the Output Directory.
 

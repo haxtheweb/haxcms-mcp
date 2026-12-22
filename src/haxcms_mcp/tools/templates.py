@@ -15,14 +15,18 @@ from fastmcp import FastMCP
 from haxcms_mcp.client import HaxcmsClient
 from haxcms_mcp.config import Settings
 from haxcms_mcp.models.common import dump_model
+from haxcms_mcp.models.template import Template, TemplateList
 from haxcms_mcp.services import templates as templates_service
-from haxcms_mcp.tools._common import resolve_site, tool_annotations
+from haxcms_mcp.tools._common import output_schema_for, resolve_site, tool_annotations
 
 
 def register_templates_tools(mcp: FastMCP, settings: Settings, client: HaxcmsClient) -> None:
     """Register the five Template tools on the FastMCP app."""
 
-    @mcp.tool(annotations=tool_annotations("List templates", read_only=True))
+    @mcp.tool(
+        annotations=tool_annotations("List templates", read_only=True),
+        output_schema=output_schema_for(TemplateList),
+    )
     async def list_templates(scope: str | None = None, site: str | None = None) -> dict[str, Any]:
         """List saved Templates (without their HTML).
 
@@ -35,7 +39,10 @@ def register_templates_tools(mcp: FastMCP, settings: Settings, client: HaxcmsCli
         name = resolve_site(site, settings.default_site)
         return dump_model(await templates_service.list_templates(client, name, scope))
 
-    @mcp.tool(annotations=tool_annotations("Get template", read_only=True))
+    @mcp.tool(
+        annotations=tool_annotations("Get template", read_only=True),
+        output_schema=output_schema_for(Template),
+    )
     async def get_template(
         template_id: str, scope: str = "site", site: str | None = None
     ) -> dict[str, Any]:
@@ -48,7 +55,10 @@ def register_templates_tools(mcp: FastMCP, settings: Settings, client: HaxcmsCli
         result = await templates_service.get_template(client, name, template_id, scope)
         return dump_model(result)
 
-    @mcp.tool(annotations=tool_annotations("Save template", destructive=False))
+    @mcp.tool(
+        annotations=tool_annotations("Save template", destructive=False),
+        output_schema=output_schema_for(Template),
+    )
     async def save_template(
         title: str,
         html: str | None = None,
@@ -79,7 +89,10 @@ def register_templates_tools(mcp: FastMCP, settings: Settings, client: HaxcmsCli
         )
         return dump_model(result)
 
-    @mcp.tool(annotations=tool_annotations("Rename template", destructive=True, idempotent=True))
+    @mcp.tool(
+        annotations=tool_annotations("Rename template", destructive=True, idempotent=True),
+        output_schema=output_schema_for(Template),
+    )
     async def rename_template(
         template_id: str, title: str, scope: str = "site", site: str | None = None
     ) -> dict[str, Any]:

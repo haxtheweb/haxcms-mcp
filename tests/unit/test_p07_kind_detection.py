@@ -67,7 +67,7 @@ def test_mimetype_fallback_when_filename_has_no_suffix() -> None:
 
 @pytest.mark.parametrize(
     "filename",
-    ["legacy.doc", "legacy.xls", "legacy.ppt", "notes.txt", "archive.zip", "Makefile"],
+    ["legacy.doc", "legacy.xls", "legacy.ppt", "notes.rtf", "archive.zip", "Makefile"],
 )
 def test_unsupported_extension_raises(filename: str) -> None:
     with pytest.raises(HaxcmsMcpError) as excinfo:
@@ -90,3 +90,23 @@ def test_nothing_to_detect_raises() -> None:
     with pytest.raises(HaxcmsMcpError) as excinfo:
         detect_import_kind()
     assert excinfo.value.code is ErrorCode.INVALID_ARGUMENT
+
+
+@pytest.mark.parametrize(
+    ("filename", "kind"),
+    [
+        ("notes.md", "md"),
+        ("notes.markdown", "md"),
+        ("notes.txt", "md"),
+        ("essay.odt", "odt"),
+        ("slides.ODP", "odp"),
+    ],
+)
+def test_markdown_and_opendocument_kinds(filename: str, kind: str) -> None:
+    """importMd reads .md/.markdown/.txt; importOdt / importOdp take OpenDocument files."""
+    assert detect_import_kind(filename=filename) == kind
+
+
+def test_opendocument_mimetypes() -> None:
+    assert detect_import_kind(mimetype="application/vnd.oasis.opendocument.text") == "odt"
+    assert detect_import_kind(mimetype="text/markdown; charset=utf-8") == "md"

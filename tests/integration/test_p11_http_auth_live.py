@@ -116,10 +116,10 @@ async def test_a_valid_haxcms_token_acts_as_that_user(
     async with Client(auth_server.url, auth=BearerAuth(token)) as client:
         me = await client.call_tool("whoami", {})
         sites = await client.call_tool("list_sites", {})
-    assert me.data["authenticated"] is True
-    assert me.data["user"] == haxcms.username
-    assert me.data["per_caller_auth"] is True
-    assert isinstance(sites.data["sites"], list)
+    assert me.structured_content["authenticated"] is True
+    assert me.structured_content["user"] == haxcms.username
+    assert me.structured_content["per_caller_auth"] is True
+    assert isinstance(sites.structured_content["sites"], list)
 
 
 async def test_write_round_trip_with_a_caller_token(
@@ -130,10 +130,10 @@ async def test_write_round_trip_with_a_caller_token(
     name = f"p11-auth-{secrets.token_hex(3)}"
     async with Client(auth_server.url, auth=BearerAuth(token)) as client:
         created = await client.call_tool("create_site", {"name": name})
-        assert created.data["name"] == name
+        assert created.structured_content["name"] == name
         try:
             page = await client.call_tool("create_page", {"site": name, "title": "From OAuth"})
-            assert page.data["title"] == "From OAuth"
+            assert page.structured_content["title"] == "From OAuth"
         finally:
             await client.call_tool("archive_site", {"site": name})
 
@@ -151,7 +151,7 @@ async def test_login_and_logout_tools_are_refused(
             await client.call_tool("logout", {})
         # and the connection still works: logout did not touch anything
         me = await client.call_tool("whoami", {})
-    assert me.data["user"] == haxcms.username
+    assert me.structured_content["user"] == haxcms.username
 
 
 async def test_two_connections_with_different_tokens_work_side_by_side(
@@ -164,9 +164,9 @@ async def test_two_connections_with_different_tokens_work_side_by_side(
         Client(auth_server.url, auth=BearerAuth(first)) as one,
         Client(auth_server.url, auth=BearerAuth(second)) as two,
     ):
-        assert (await one.call_tool("whoami", {})).data["authenticated"] is True
-        assert (await two.call_tool("whoami", {})).data["authenticated"] is True
-        assert (await one.call_tool("list_sites", {})).data["sites"] is not None
+        assert (await one.call_tool("whoami", {})).structured_content["authenticated"] is True
+        assert (await two.call_tool("whoami", {})).structured_content["authenticated"] is True
+        assert (await one.call_tool("list_sites", {})).structured_content["sites"] is not None
 
 
 async def test_read_only_mode_still_applies_to_authenticated_callers(
@@ -175,7 +175,7 @@ async def test_read_only_mode_still_applies_to_authenticated_callers(
     token = await haxcms_token(haxcms)
     async with Client(read_only_server.url, auth=BearerAuth(token)) as client:
         me = await client.call_tool("whoami", {})
-        assert me.data["read_only"] is True
+        assert me.structured_content["read_only"] is True
         with pytest.raises(ToolError, match="READ_ONLY"):
             await client.call_tool("create_site", {"name": f"p11-ro-{secrets.token_hex(3)}"})
 
@@ -223,7 +223,8 @@ async def test_exports_come_back_as_a_signed_download_link(
     async with Client(auth_server.url, auth=BearerAuth(token)) as client:
         await client.call_tool("create_site", {"name": name})
         try:
-            artifact = (await client.call_tool("export_site", {"site": name, "format": "zip"})).data
+            exported = await client.call_tool("export_site", {"site": name, "format": "zip"})
+            artifact = exported.structured_content
         finally:
             await client.call_tool("archive_site", {"site": name})
     assert not str(artifact["path"]).startswith("/")  # no server filesystem layout

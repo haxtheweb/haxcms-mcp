@@ -16,14 +16,18 @@ from fastmcp import FastMCP
 from haxcms_mcp.client import HaxcmsClient
 from haxcms_mcp.config import Settings
 from haxcms_mcp.models.common import dump_model
+from haxcms_mcp.models.settings import SiteSettings
 from haxcms_mcp.services import settings as settings_service
-from haxcms_mcp.tools._common import resolve_site, tool_annotations
+from haxcms_mcp.tools._common import output_schema_for, resolve_site, tool_annotations
 
 
 def register_settings_tools(mcp: FastMCP, settings: Settings, client: HaxcmsClient) -> None:
     """Register the eleven Phase 6 settings tools on the FastMCP app."""
 
-    @mcp.tool(annotations=tool_annotations("Get site settings", read_only=True))
+    @mcp.tool(
+        annotations=tool_annotations("Get site settings", read_only=True),
+        output_schema=output_schema_for(SiteSettings),
+    )
     async def get_site_settings(site: str | None = None) -> dict[str, Any]:
         """Read the site's full settings view (parsed from the public site.json manifest).
 
@@ -43,7 +47,10 @@ def register_settings_tools(mcp: FastMCP, settings: Settings, client: HaxcmsClie
         result = await settings_service.get_site_settings(client, name)
         return dump_model(result)
 
-    @mcp.tool(annotations=tool_annotations("Update site info", destructive=True, idempotent=True))
+    @mcp.tool(
+        annotations=tool_annotations("Update site info", destructive=True, idempotent=True),
+        output_schema=output_schema_for(SiteSettings),
+    )
     async def update_site_info(
         title: str | None = None,
         description: str | None = None,
@@ -75,7 +82,10 @@ def register_settings_tools(mcp: FastMCP, settings: Settings, client: HaxcmsClie
         )
         return dump_model(result)
 
-    @mcp.tool(annotations=tool_annotations("Update author info", destructive=True, idempotent=True))
+    @mcp.tool(
+        annotations=tool_annotations("Update author info", destructive=True, idempotent=True),
+        output_schema=output_schema_for(SiteSettings),
+    )
     async def update_author_info(
         license: str | None = None,
         attribution: bool | None = None,
@@ -116,7 +126,10 @@ def register_settings_tools(mcp: FastMCP, settings: Settings, client: HaxcmsClie
         )
         return dump_model(result)
 
-    @mcp.tool(annotations=tool_annotations("Set site theme", destructive=True, idempotent=True))
+    @mcp.tool(
+        annotations=tool_annotations("Set site theme", destructive=True, idempotent=True),
+        output_schema=output_schema_for(SiteSettings),
+    )
     async def set_site_theme(
         theme: str,
         palette: str | None = None,
@@ -152,7 +165,10 @@ def register_settings_tools(mcp: FastMCP, settings: Settings, client: HaxcmsClie
         )
         return dump_model(result)
 
-    @mcp.tool(annotations=tool_annotations("Set theme regions", destructive=True, idempotent=True))
+    @mcp.tool(
+        annotations=tool_annotations("Set theme regions", destructive=True, idempotent=True),
+        output_schema=output_schema_for(SiteSettings),
+    )
     async def set_theme_regions(
         region: str,
         page_ids: list[str],
@@ -170,7 +186,8 @@ def register_settings_tools(mcp: FastMCP, settings: Settings, client: HaxcmsClie
         return dump_model(result)
 
     @mcp.tool(
-        annotations=tool_annotations("Update SEO settings", destructive=True, idempotent=True)
+        annotations=tool_annotations("Update SEO settings", destructive=True, idempotent=True),
+        output_schema=output_schema_for(SiteSettings),
     )
     async def update_seo_settings(
         description: str | None = None,
@@ -210,7 +227,8 @@ def register_settings_tools(mcp: FastMCP, settings: Settings, client: HaxcmsClie
         return dump_model(result)
 
     @mcp.tool(
-        annotations=tool_annotations("Set editor audience", destructive=True, idempotent=True)
+        annotations=tool_annotations("Set editor audience", destructive=True, idempotent=True),
+        output_schema=output_schema_for(SiteSettings),
     )
     async def set_editor_audience(audience: str, site: str | None = None) -> dict[str, Any]:
         """Set the editor audience: `novice` (simplified editor UI) or `expert` (full).
@@ -222,7 +240,10 @@ def register_settings_tools(mcp: FastMCP, settings: Settings, client: HaxcmsClie
         result = await settings_service.set_editor_audience(client, name, audience)
         return dump_model(result)
 
-    @mcp.tool(annotations=tool_annotations("Set allowed blocks", destructive=True, idempotent=True))
+    @mcp.tool(
+        annotations=tool_annotations("Set allowed blocks", destructive=True, idempotent=True),
+        output_schema=output_schema_for(SiteSettings),
+    )
     async def set_allowed_blocks(
         tags: list[str] | None = None,
         site: str | None = None,
@@ -240,7 +261,8 @@ def register_settings_tools(mcp: FastMCP, settings: Settings, client: HaxcmsClie
         return dump_model(result)
 
     @mcp.tool(
-        annotations=tool_annotations("Set platform features", destructive=True, idempotent=True)
+        annotations=tool_annotations("Set platform features", destructive=True, idempotent=True),
+        output_schema=output_schema_for(SiteSettings),
     )
     async def set_platform_features(
         features: dict[str, bool],
@@ -263,7 +285,10 @@ def register_settings_tools(mcp: FastMCP, settings: Settings, client: HaxcmsClie
         result = await settings_service.set_platform_features(client, name, features)
         return dump_model(result)
 
-    @mcp.tool(annotations=tool_annotations("Configure site git", destructive=True, idempotent=True))
+    @mcp.tool(
+        annotations=tool_annotations("Configure site git", destructive=True, idempotent=True),
+        output_schema=output_schema_for(SiteSettings),
+    )
     async def configure_site_git(
         branch: str | None = None,
         auto_push: bool | None = None,

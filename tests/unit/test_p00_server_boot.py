@@ -47,17 +47,13 @@ def _add_fake_error_tool(mcp: FastMCP) -> None:
 
 
 async def test_server_lists_the_registered_tools() -> None:
-    mcp = build_server(_settings())
+    mcp = build_server(_settings(typed_block_tools=True))
     async with Client(mcp) as client:
         tools = await client.list_tools()
     by_name = {t.name: t for t in tools}
-    # Phase 1 registers the four session tools (PLAN T1.7); Phase 2 the nine site tools
-    # (T2.4); Phase 3 the sixteen outline and page tools (T3.5); Phase 4 the twelve
-    # content tools and the 37 typed block tools (T4.5); Phase 5 the eight files tools
-    # (T5.6); Phase 6 the eleven settings tools (T6.4); Phase 7 the three import tools
-    # and the twelve generated converters (T7.4/T7.5); Phase 8 the five export tools
-    # (T8.4); the five template tools (haxtheweb/issues#3052) and four region record tools
-    # (haxtheweb/issues#3408) — 126 in total.
+    # Every tool the server can register: Phases 1-8, templates (haxtheweb/issues#3052),
+    # region records (haxtheweb/issues#3408), the site upkeep tools
+    # (haxtheweb/issues#3553) and the 37 opt-in typed block tools — 148 in total.
     assert sorted(by_name) == [
         "add_accent_card",
         "add_audio",
@@ -100,7 +96,10 @@ async def test_server_lists_the_registered_tools() -> None:
         "add_vocab_term",
         "add_wikipedia_query",
         "archive_site",
+        "cancel_job",
+        "check_links",
         "clone_site",
+        "compare_page_revisions",
         "configure_site_git",
         "convert_docx_to_html",
         "convert_docx_to_pdf",
@@ -124,49 +123,65 @@ async def test_server_lists_the_registered_tools() -> None:
         "delete_page",
         "delete_region",
         "delete_template",
+        "disable_plugin",
         "download_site_skeleton",
         "download_site_zip",
         "duplicate_file",
+        "empty_trash",
+        "enable_plugin",
         "export_page",
         "export_site",
+        "find_block_usage",
         "get_block_schema",
         "get_file",
+        "get_job",
         "get_outline",
         "get_page",
         "get_page_blocks",
         "get_page_content",
         "get_page_revision",
+        "get_plugin_settings",
         "get_region",
         "get_server_info",
         "get_site",
+        "get_site_lineage",
         "get_site_settings",
         "get_skeleton",
         "get_template",
         "get_theme_settings",
         "import_document",
+        "list_archived_sites",
         "list_blocks",
         "list_files",
         "list_importers",
+        "list_jobs",
         "list_page_revisions",
         "list_pages",
+        "list_plugins",
         "list_regions",
         "list_sites",
         "list_skeletons",
         "list_tags",
         "list_templates",
         "list_themes",
+        "list_trash",
         "login",
         "logout",
         "move_block",
         "move_page",
         "normalize_slugs",
+        "purge_deleted_page",
         "regenerate_alternate_formats",
         "remove_block",
         "rename_file",
         "rename_template",
         "reorder_pages",
         "replace_block",
+        "replace_text_in_site",
+        "restore_archived_site",
+        "restore_deleted_page",
         "restore_page_revision",
+        "save_plugin_settings",
         "save_region",
         "save_site_as_template",
         "save_template",
@@ -337,7 +352,7 @@ async def test_typed_block_tool_annotations() -> None:
     """Phase 4 typed add_<block> tools (PLAN annotation matrix): every call appends a new
     block — not read-only, not destructive, and repeating it is NOT idempotent.
     `add_image_from_file` is excluded: it is the Phase 5 files composite, tested below."""
-    mcp = build_server(_settings())
+    mcp = build_server(_settings(typed_block_tools=True))
     async with Client(mcp) as client:
         tools = await client.list_tools()
     typed = [
@@ -482,7 +497,7 @@ async def test_idempotent_hint_defaults_to_false_for_writes() -> None:
     """Security audit: `idempotentHint` is opt-in for writes. Every read-only tool is
     idempotent; every tool that is not read-only and not on the explicit converging-write
     list reports False, so a retrying client never duplicates a create or an append."""
-    mcp = build_server(_settings())
+    mcp = build_server(_settings(typed_block_tools=True))
     async with Client(mcp) as client:
         tools = await client.list_tools()
     converging_writes = {
@@ -508,6 +523,12 @@ async def test_idempotent_hint_defaults_to_false_for_writes() -> None:
         "rename_template",
         "delete_template",
         "delete_region",
+        # site upkeep (haxtheweb/issues#3553): repeating these converges on the same state
+        "empty_trash",
+        "cancel_job",
+        "enable_plugin",
+        "disable_plugin",
+        "save_plugin_settings",
         "save_theme_settings",
     }
     for tool in tools:
@@ -560,7 +581,7 @@ async def test_get_server_info_payload() -> None:
     mcp = build_server(_settings(read_only=True))
     async with Client(mcp) as client:
         result = await client.call_tool("get_server_info", {})
-    data = result.data
+    data = result.structured_content
     assert isinstance(data, dict)
     assert data["name"] == "haxcms-mcp"
     assert data["base_url"] == "http://localhost:3000"
@@ -584,7 +605,7 @@ async def test_read_only_mode_blocks_write_tool() -> None:
     # read-only tool still works
     async with Client(mcp) as client:
         result = await client.call_tool("get_server_info", {})
-    assert result.data is not None
+    assert result.structured_content is not None
 
 
 async def test_write_tool_allowed_when_not_read_only() -> None:
@@ -602,3 +623,53 @@ async def test_error_middleware_formats_codes() -> None:
         with pytest.raises(ToolError) as excinfo:
             await client.call_tool("fake_error", {})
     assert str(excinfo.value) == "[NOT_FOUND] page 'x' does not exist. call list_pages first"
+
+
+async def test_typed_block_tools_are_opt_in() -> None:
+    """Off by default (haxtheweb/issues#3553): add_block + get_block_schema cover them."""
+    async with Client(build_server(_settings())) as client:
+        default = {t.name for t in await client.list_tools()}
+    assert len(default) == 111
+    assert {"add_block", "get_block_schema", "add_image_from_file", "add_link"} <= default
+    assert not default & set(TYPED_BLOCK_TOOLS)
+
+
+TYPED_BLOCK_TOOLS = [
+    "add_accent_card",
+    "add_audio",
+    "add_blockquote",
+    "add_citation",
+    "add_code_sample",
+    "add_collapse",
+    "add_cta",
+    "add_divider",
+    "add_fill_in_the_blanks",
+    "add_flash_card",
+    "add_grid",
+    "add_heading",
+    "add_image",
+    "add_image_compare",
+    "add_image_gallery",
+    "add_learning_component",
+    "add_license",
+    "add_list",
+    "add_mark_the_words",
+    "add_markdown_block",
+    "add_matching_question",
+    "add_multiple_choice",
+    "add_page_section",
+    "add_paragraph",
+    "add_placeholder",
+    "add_self_check",
+    "add_short_answer",
+    "add_sorting_question",
+    "add_stop_note",
+    "add_styled_quote",
+    "add_table",
+    "add_tagging_question",
+    "add_timeline",
+    "add_true_false",
+    "add_video",
+    "add_vocab_term",
+    "add_wikipedia_query",
+]

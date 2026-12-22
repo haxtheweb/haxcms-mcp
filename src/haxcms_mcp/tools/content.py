@@ -26,11 +26,17 @@ from fastmcp import FastMCP
 from haxcms_mcp.client import HaxcmsClient
 from haxcms_mcp.config import Settings
 from haxcms_mcp.models.common import dump_model
+from haxcms_mcp.models.content import BlockOpResult, PageContent
 from haxcms_mcp.services.catalog.service import CatalogService
 from haxcms_mcp.services.content import blocks as blocks_service
 from haxcms_mcp.services.content import service as content_service
 from haxcms_mcp.services.content.blocks import build_block_html
-from haxcms_mcp.tools._common import CONTENT_IS_DATA, resolve_site, tool_annotations
+from haxcms_mcp.tools._common import (
+    CONTENT_IS_DATA,
+    output_schema_for,
+    resolve_site,
+    tool_annotations,
+)
 
 
 def register_content_tools(
@@ -57,7 +63,10 @@ def register_content_tools(
         content = await content_service.get_page_content(client, name, page)
         return {"notice": CONTENT_IS_DATA, **dump_model(content)}
 
-    @mcp.tool(annotations=tool_annotations("Set page content", destructive=True))
+    @mcp.tool(
+        annotations=tool_annotations("Set page content", destructive=True),
+        output_schema=output_schema_for(PageContent),
+    )
     async def set_page_content(page: str, html: str, site: str | None = None) -> dict[str, Any]:
         """Replace a page's ENTIRE body (DESTRUCTIVE — read get_page_content first).
 
@@ -86,7 +95,10 @@ def register_content_tools(
         blocks = await content_service.get_page_blocks(client, name, page)
         return {"count": len(blocks), "blocks": [dump_model(block) for block in blocks]}
 
-    @mcp.tool(annotations=tool_annotations("Add block", idempotent=False))
+    @mcp.tool(
+        annotations=tool_annotations("Add block", idempotent=False),
+        output_schema=output_schema_for(BlockOpResult),
+    )
     async def add_block(
         page: str,
         tag: str,
@@ -107,9 +119,8 @@ def register_content_tools(
         `inner_html` carries children — slotted content like
         `<p slot="question">...</p>` or inline markup. Placement: `append`/`prepend`
         (page level, NO anchor) or `after`/`before` (REQUIRE an anchor addressing the
-        reference block; `occurrence` picks among matches). Typed tools (add_image,
-        add_self_check, add_paragraph, ...) are the friendlier path for Core Blocks;
-        this generic tool covers everything else. Returns `{site, page_id, page_slug,
+        reference block; `occurrence` picks among matches). Call get_block_schema(tag)
+        first for an unfamiliar block. Returns `{site, page_id, page_slug,
         operation, affected, block_count, saved}` — one git revision per call.
         """
         name = resolve_site(site, settings.default_site)
@@ -126,7 +137,10 @@ def register_content_tools(
         )
         return dump_model(result)
 
-    @mcp.tool(annotations=tool_annotations("Replace block", destructive=True))
+    @mcp.tool(
+        annotations=tool_annotations("Replace block", destructive=True),
+        output_schema=output_schema_for(BlockOpResult),
+    )
     async def replace_block(
         page: str,
         anchor: str,
@@ -150,7 +164,10 @@ def register_content_tools(
         )
         return dump_model(result)
 
-    @mcp.tool(annotations=tool_annotations("Remove block", destructive=True))
+    @mcp.tool(
+        annotations=tool_annotations("Remove block", destructive=True),
+        output_schema=output_schema_for(BlockOpResult),
+    )
     async def remove_block(
         page: str,
         anchor: str,
@@ -169,7 +186,10 @@ def register_content_tools(
         )
         return dump_model(result)
 
-    @mcp.tool(annotations=tool_annotations("Move block", idempotent=True))
+    @mcp.tool(
+        annotations=tool_annotations("Move block", idempotent=True),
+        output_schema=output_schema_for(BlockOpResult),
+    )
     async def move_block(
         page: str,
         anchor: str,
@@ -202,7 +222,8 @@ def register_content_tools(
         return dump_model(result)
 
     @mcp.tool(
-        annotations=tool_annotations("Update block attributes", destructive=True, idempotent=True)
+        annotations=tool_annotations("Update block attributes", destructive=True, idempotent=True),
+        output_schema=output_schema_for(BlockOpResult),
     )
     async def update_block(
         page: str,
@@ -229,7 +250,10 @@ def register_content_tools(
         )
         return dump_model(result)
 
-    @mcp.tool(annotations=tool_annotations("Set block text", destructive=True, idempotent=True))
+    @mcp.tool(
+        annotations=tool_annotations("Set block text", destructive=True, idempotent=True),
+        output_schema=output_schema_for(BlockOpResult),
+    )
     async def set_block_text(
         page: str,
         anchor: str,
@@ -250,7 +274,10 @@ def register_content_tools(
         )
         return dump_model(result)
 
-    @mcp.tool(annotations=tool_annotations("Add link", idempotent=False))
+    @mcp.tool(
+        annotations=tool_annotations("Add link", idempotent=False),
+        output_schema=output_schema_for(BlockOpResult),
+    )
     async def add_link(
         page: str,
         anchor: str,

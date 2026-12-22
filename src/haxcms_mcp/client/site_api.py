@@ -37,7 +37,12 @@ from typing import Any
 from urllib.parse import quote
 
 from haxcms_mcp.client import HaxcmsClient
-from haxcms_mcp.client.envelope import error_from_response, unwrap_dict, unwrap_full
+from haxcms_mcp.client.envelope import (
+    error_from_response,
+    unwrap_dict,
+    unwrap_full,
+    unwrap_list,
+)
 from haxcms_mcp.generated import site_routes as routes
 
 # --- Phase 2: public site-level reads -------------------------------------------------
@@ -104,11 +109,21 @@ async def update_item(
 
 
 async def delete_item(client: HaxcmsClient, site: str, id_or_slug: str) -> dict[str, Any]:
-    """DELETE items/{idOrSlug} -> the deleted item record (children re-parent to the root)."""
+    """DELETE items/{idOrSlug} -> the deleted item record plus `trashId`.
+
+    The page moves to the site's trash (kept 30 days, outside the served site) and its
+    children move up one level into its place. `trashId` rides at the top level of the
+    envelope, next to `data`; it is copied into the returned record.
+    """
     response = await client.call(
         routes.delete_item(site, id_or_slug), json={"site": {"name": site}}, site=site
     )
-    return unwrap_dict(response)
+    body = unwrap_full(response)
+    data = body.get("data")
+    record: dict[str, Any] = dict(data) if isinstance(data, dict) else {}
+    if isinstance(body.get("trashId"), str):
+        record["trashId"] = body["trashId"]
+    return record
 
 
 async def save_outline(
@@ -653,7 +668,8 @@ async def delete_record(
 # --- theme settings (haxtheweb/issues#3467) ------------------------------------------------
 # A theme's own settings form and this Site's values for it, kept in the Site's
 # `_config/themes/<element>.json` (json-outline-schema ENTITIES.md, "Theme settings"). Reading
-# is public; saving needs the site token. A theme without a form (or not known) is 404.
+# is public; saving needs the site token. Reading a known theme with no form answers an empty
+# form (200); an unknown theme is 404, and so is saving to a theme with no form.
 
 
 async def get_theme_settings(client: HaxcmsClient, site: str, theme: str) -> dict[str, Any]:
@@ -668,5 +684,154 @@ async def save_theme_settings(
     """POST themes/{themeName}/settings {values} -> {theme, fields, values, saved}."""
     response = await client.call(
         routes.save_theme_settings(site, theme), json={"values": values}, site=site
+    )
+    return unwrap_dict(response)
+
+
+# --- Trash (deleted pages, kept 30 days) --------------------------------------------------
+
+
+async def list_trash(client: HaxcmsClient, site: str) -> list[dict[str, Any]]:
+    """GET trash -> `{items: [TrashEntry]}` newest first."""
+    data = unwrap_dict(await client.call(routes.list_trash(site), site=site))
+    items = data.get("items")
+    return [entry for entry in items if isinstance(entry, dict)] if isinstance(items, list) else []
+
+
+async def restore_trash_item(client: HaxcmsClient, site: str, trash_id: str) -> dict[str, Any]:
+    """POST trash/{trashId}/restore -> the restored item record (a new commit)."""
+    response = await client.call(
+        routes.restore_trash_item(site, trash_id), json={"site": {"name": site}}, site=site
+    )
+    return unwrap_dict(response)
+
+
+async def purge_trash_item(client: HaxcmsClient, site: str, trash_id: str) -> dict[str, Any]:
+    """DELETE trash/{trashId} -> `{id}` of the entry deleted for good."""
+    response = await client.call(
+        routes.purge_trash_item(site, trash_id), json={"site": {"name": site}}, site=site
+    )
+    return unwrap_dict(response)
+
+
+async def empty_trash(client: HaxcmsClient, site: str) -> dict[str, Any]:
+    """DELETE trash -> `{purged}` (how many entries were deleted for good)."""
+    response = await client.call(routes.empty_trash(site), json={"site": {"name": site}}, site=site)
+    return unwrap_dict(response)
+
+
+# --- Revision compare, site-wide replace, block usage, link checks, lineage --------------
+
+
+async def compare_revisions(
+    client: HaxcmsClient, site: str, id_or_slug: str, from_hash: str, to_hash: str
+) -> dict[str, Any]:
+    """GET items/{idOrSlug}/revisions/{from}/compare/{to} -> RevisionCompareRecord."""
+    response = await client.call(
+        routes.compare_item_revisions(site, id_or_slug, from_hash, to_hash), site=site
+    )
+    return unwrap_dict(response)
+
+
+async def replace_content(
+    client: HaxcmsClient,
+    site: str,
+    search: str,
+    replace: str,
+    *,
+    node_ids: list[str],
+    case_sensitive: bool,
+) -> dict[str, Any]:
+    """PATCH content (operation=replace) -> `{total, updatedItems, totalReplacements, items}`.
+
+    The route refuses without `replaceConfirm`, and an empty `replace` (remove every match)
+    without `replaceDestroyConfirm` as well; callers decide when to send them. `nodeIds`
+    limits the pages touched (an EMPTY list means every page, so callers never send one).
+    """
+    body: dict[str, Any] = {
+        "site": {"name": site},
+        "operation": "replace",
+        "search": search,
+        "replace": replace,
+        "replaceConfirm": True,
+        "replaceDestroyConfirm": replace == "",
+        "nodeIds": node_ids,
+        "searchCaseSensitive": case_sensitive,
+    }
+    response = await client.call(routes.replace_content(site), json=body, site=site)
+    return unwrap_dict(response)
+
+
+async def block_usage(
+    client: HaxcmsClient, site: str, tag: str, *, limit: int, offset: int
+) -> dict[str, Any]:
+    """GET blocks/{tag}/usage -> BlockUsageCollection `{block, count, total, page, items}`.
+
+    Unpublished pages are only listed for an authenticated caller, so bearer is sent.
+    """
+    response = await client.call(
+        routes.get_block_usage(site, tag),
+        params={"page.limit": limit, "page.offset": offset},
+        auth="bearer",
+    )
+    return unwrap_dict(response)
+
+
+async def check_links(client: HaxcmsClient, site: str, links: list[str]) -> dict[str, Any]:
+    """POST site/check-links -> LinkCheckCollection (up to 25 links, only links in the site)."""
+    response = await client.call(
+        routes.check_site_links(site), json={"site": {"name": site}, "links": links}, site=site
+    )
+    return unwrap_dict(response)
+
+
+async def get_lineage(client: HaxcmsClient, site: str) -> dict[str, Any]:
+    """GET lineage -> `{entries: [...]}` oldest first (kit-schema lineage entries)."""
+    response = await client.call(routes.get_lineage(site), site=site)
+    return unwrap_dict(response)
+
+
+# --- Plugins (site scope) -----------------------------------------------------------------
+
+
+async def list_plugins(client: HaxcmsClient, site: str) -> list[dict[str, Any]]:
+    """GET plugins -> list of PluginRegistryEntry for this site."""
+    response = await client.call(routes.list_site_plugins(site), site=site)
+    return [entry for entry in unwrap_list(response) if isinstance(entry, dict)]
+
+
+async def enable_plugin(
+    client: HaxcmsClient, site: str, plugin: str, options: dict[str, Any] | None
+) -> dict[str, Any]:
+    """POST plugins/{plugin}/enable -> PluginToggleResult."""
+    body: dict[str, Any] = {"site": {"name": site}}
+    if options:
+        body["options"] = options
+    response = await client.call(routes.enable_site_plugin(site, plugin), json=body, site=site)
+    return unwrap_dict(response)
+
+
+async def disable_plugin(client: HaxcmsClient, site: str, plugin: str) -> dict[str, Any]:
+    """POST plugins/{plugin}/disable -> PluginToggleResult."""
+    response = await client.call(
+        routes.disable_site_plugin(site, plugin), json={"site": {"name": site}}, site=site
+    )
+    return unwrap_dict(response)
+
+
+async def get_plugin_settings(client: HaxcmsClient, site: str, plugin: str) -> dict[str, Any]:
+    """GET plugins/{plugin}/settings -> PluginSettings (secrets come back as `{secret, set}`)."""
+    response = await client.call(routes.get_site_plugin_settings(site, plugin), site=site)
+    return unwrap_dict(response)
+
+
+async def save_plugin_settings(
+    client: HaxcmsClient, site: str, plugin: str, values: dict[str, Any]
+) -> dict[str, Any]:
+    """POST plugins/{plugin}/settings `{values}` -> PluginSettings as saved."""
+    response = await client.call(
+        routes.save_site_plugin_settings(site, plugin),
+        json={"site": {"name": site}, "values": values},
+        site=site,
     )
     return unwrap_dict(response)

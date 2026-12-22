@@ -114,6 +114,40 @@ async def archive_site(client: HaxcmsClient, site: str) -> dict[str, Any]:
     return unwrap_dict(response)
 
 
+async def list_archived_sites(client: HaxcmsClient) -> dict[str, Any]:
+    """GET archived-sites -> SiteListData `{items: [...]}`, each item with `archivedName`."""
+    return unwrap_dict(await client.call(routes.list_archived_sites()))
+
+
+async def restore_archived_site(client: HaxcmsClient, archived_name: str) -> dict[str, Any]:
+    """POST archived-sites/{archivedName}/restore -> `{name, archivedName, detail}`.
+
+    Never overwrites: a live site with the same machine name answers 409 and nothing moves.
+    """
+    return unwrap_dict(await client.call(routes.restore_archived_site(archived_name), json={}))
+
+
+async def list_jobs(client: HaxcmsClient) -> list[dict[str, Any]]:
+    """GET jobs -> `{jobs: [Job]}`, the caller's own jobs newest first (24 h retention)."""
+    data = unwrap_dict(await client.call(routes.list_jobs()))
+    jobs = data.get("jobs")
+    return [job for job in jobs if isinstance(job, dict)] if isinstance(jobs, list) else []
+
+
+async def get_job(client: HaxcmsClient, job_id: str) -> dict[str, Any]:
+    """GET jobs/{jobId} -> `{job}` (another person's job answers 404)."""
+    data = unwrap_dict(await client.call(routes.get_job(job_id)))
+    job = data.get("job")
+    return job if isinstance(job, dict) else {}
+
+
+async def cancel_job(client: HaxcmsClient, job_id: str) -> dict[str, Any]:
+    """POST jobs/{jobId}/cancel -> `{job}` (a finished job answers 409)."""
+    data = unwrap_dict(await client.call(routes.cancel_job(job_id), json={}))
+    job = data.get("job")
+    return job if isinstance(job, dict) else {}
+
+
 async def list_themes(client: HaxcmsClient) -> list[dict[str, Any]]:
     """GET themes -> LIST of theme records (API-REF §3.5 said "map"; live it is a list)."""
     response = await client.call(routes.system_themes_get())
@@ -151,7 +185,8 @@ async def plugin_contributions(client: HaxcmsClient, surface: str = "mcp") -> di
 
 # import kind -> spec operationId (paths come from the generated routes)
 IMPORT_KIND_ROUTES: Final[dict[str, str]] = {
-    kind: f"import{kind.capitalize()}" for kind in ("docx", "pptx", "html", "xlsx", "pdf")
+    kind: f"import{kind.capitalize()}"
+    for kind in ("docx", "pptx", "html", "xlsx", "pdf", "md", "odt", "odp")
 }
 
 # operationId -> path for the twelve generated converters (ADR-0002; scripts/gen_tools.py

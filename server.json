@@ -4,6 +4,15 @@
   "title": "HAXcms",
   "description": "Build and edit self-hosted HAXcms sites: outlines, pages, blocks, files, themes, imports, exports.",
   "websiteUrl": "https://haxtheweb.org/",
+  "icons": [
+    {
+      "src": "https://mcp.hax.cloud/icon.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "192x192"
+      ]
+    }
+  ],
   "repository": {
     "url": "https://github.com/haxtheweb/haxcms-mcp",
     "source": "github"
@@ -47,6 +56,12 @@
         {
           "name": "HAXCMS_MCP_READ_ONLY",
           "description": "Set to true to reject every tool that changes anything",
+          "isRequired": false,
+          "isSecret": false
+        },
+        {
+          "name": "HAXCMS_MCP_TYPED_BLOCK_TOOLS",
+          "description": "Set to true to list the 37 typed add_<block> tools as well as add_block",
           "isRequired": false,
           "isSecret": false
         }

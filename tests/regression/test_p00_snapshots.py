@@ -12,7 +12,8 @@ pytestmark = pytest.mark.regression
 
 
 async def test_tool_schemas(request: pytest.FixtureRequest) -> None:
-    settings = Settings(base_url="http://snapshot.invalid")
+    # every tool the server can register, the opt-in typed block tools included
+    settings = Settings(base_url="http://snapshot.invalid", typed_block_tools=True)
     server = build_server(settings)
     schemas = await collect_tool_schemas(server)
     update = bool(request.config.getoption("--snapshot-update", default=False))

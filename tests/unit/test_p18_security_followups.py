@@ -250,7 +250,7 @@ async def _server_info(settings: Settings) -> dict[str, Any]:
     server = FastMCP("server-info")
     register_auth_tools(server, settings, HaxcmsClient(settings))
     async with Client(server) as client:
-        data: dict[str, Any] = (await client.call_tool("get_server_info", {})).data
+        data: dict[str, Any] = (await client.call_tool("get_server_info", {})).structured_content
     return data
 
 

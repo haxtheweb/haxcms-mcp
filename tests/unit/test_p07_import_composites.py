@@ -203,7 +203,7 @@ async def test_import_document_rejects_bad_options_before_http(
 async def test_import_document_unknown_kind_is_refused_before_upload() -> None:
     fake = FakeInstance()
     fake.install()
-    source = "base64:notes.txt:" + base64.b64encode(b"plain").decode()
+    source = "base64:notes.rtf:" + base64.b64encode(b"plain").decode()
     async with HaxcmsClient(make_settings()) as client:
         with pytest.raises(HaxcmsMcpError) as excinfo:
             await imports_service.import_document(client, make_settings(), "demo", source)

@@ -70,6 +70,7 @@ hand-written from `git log` for the initial release (PLAN T9.6).
 
 ### Changed
 
+- Vendored HAXcms specs re-synced to haxcms-nodejs main (f8f2d73bc): client routes added: getPublishing, haxiamListUserAccess, savePublishing. Opened by the nightly upstream-drift job.
 - Vendored HAXcms specs re-synced to haxcms-nodejs main (af87d7c2d): client routes added: getPerformanceSettings, getPerformanceSettingsPost, savePerformanceSettingsPatch. Opened by the nightly upstream-drift job.
 - The nightly upstream-drift workflow now opens (or refreshes) one pull request from
   `auto/sync-vendored-specs` when the vendored specs drift from haxcms-nodejs main

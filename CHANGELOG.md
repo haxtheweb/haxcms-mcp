@@ -18,7 +18,8 @@ hand-written from `git log` for the initial release (PLAN T9.6).
   returns `trash_id`; `archive_site` points at `restore_archived_site`.
 - Specs re-synced from haxcms-nodejs main (`/x/api/v1/publishing`, `haxiamListUserAccess`;
   `build.plugins` on site creation; plugin `enableScopes` and `offered`).
-- Specs re-synced from haxcms-nodejs main (changing a site's address, `settingsEditable`).
+- Specs re-synced from haxcms-nodejs main (changing a site's address, `settingsEditable`, plugin
+  pages).
 - Dependencies: fastmcp 4.2.10, opentelemetry-api 1.46.2, authlib 1.9.12, pyyaml 6.0.5.
 - `get_theme_settings` on a theme with no settings form returns an empty form instead of
   NOT_FOUND, following HAXcms (haxtheweb/issues#3542 E6); an unknown theme is still NOT_FOUND.
@@ -30,6 +31,9 @@ hand-written from `git log` for the initial release (PLAN T9.6).
 
 ### Added
 
+- `create_site_from_skeleton` takes `plugins`: which of the plugins a Kit names to turn on
+  (`[]` for none, all of them when left out). The result says which are on, and why any aren't
+  (haxtheweb/issues#3521).
 - Site upkeep tools (haxtheweb/issues#3553): `list_trash`, `restore_deleted_page`,
   `purge_deleted_page`, `empty_trash`; `list_archived_sites`, `restore_archived_site`;
   `list_jobs`, `get_job`, `cancel_job`; `list_plugins`, `enable_plugin`, `disable_plugin`,

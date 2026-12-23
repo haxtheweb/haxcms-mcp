@@ -6,6 +6,8 @@ tests/regression/test_p02_snapshots.py; these tests assert the structural rules.
 
 from __future__ import annotations
 
+from typing import Any, cast
+
 import pytest
 
 from haxcms_mcp.services.sites import build_create_payload, build_home_item
@@ -114,3 +116,16 @@ def test_choices_only_go_with_a_skeleton() -> None:
     assert "choices" not in payload["build"]
     blank = build_create_payload("demo", first_page_title="Home", choices={"team": "x"})
     assert "choices" not in blank["build"]
+
+
+def test_skeleton_payload_carries_the_plugins_kept() -> None:
+    # haxtheweb/issues#3521: an empty list turns none on; left out, the Kit decides
+    def build(plugins: list[str] | None) -> dict[str, Any]:
+        payload = build_create_payload("demo", skeleton="team-kit", plugins=plugins)
+        return cast(dict[str, Any], payload["build"])
+
+    assert build(["feeds"])["plugins"] == ["feeds"]
+    assert build([])["plugins"] == []
+    assert "plugins" not in build(None)
+    blank = build_create_payload("demo", first_page_title="Home", plugins=["feeds"])
+    assert "plugins" not in blank["build"]

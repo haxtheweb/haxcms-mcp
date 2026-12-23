@@ -167,10 +167,17 @@ server ([ADR-0004](docs/adr/0004-haxcms-is-the-oauth-authorization-server.md)). 
   their own budget, so made-up tokens cannot use up the budget real callers' tools draw on.
 - Unexpected errors reach callers without internal detail (hosts, paths, resolved IPs).
 
-The browser sign-in flow (OAuth authorize/token endpoints) has to land in HAXcms first. Until
-then, only clients that can send a static header (`claude mcp add --transport http --header
-"Authorization: Bearer <jwt>" ...`) can connect, and HAXcms tokens expire after 15 minutes.
-Any valid HAXcms token is accepted; tokens are not yet audience-bound to this server.
+Browser sign-in works when the instance has its OAuth and MCP access plugins on (a HAXcms that
+includes them). In MCP access, set the server URL to this server's address
+(`https://mcp.example.org/mcp`); in OAuth, set the issuer to the instance's own address, and
+either add the client there or let apps register themselves. The person signs in to HAXcms,
+sees what the client asks for, and can take the approval back in Plugins, OAuth. A token
+issued this way works only for this server, reads by default, and changes things only when the
+instance allows it and the person approved it. A script can use a token made on the same screen.
+
+Without those plugins, only clients that can send a static header (`claude mcp add --transport
+http --header "Authorization: Bearer <jwt>" ...`) can connect, with a HAXcms token that expires
+after 15 minutes and is not bound to this server.
 
 ### Claude Desktop
 

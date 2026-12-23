@@ -28,7 +28,7 @@ from typing import TYPE_CHECKING, Any
 from fastmcp.server.auth import AccessToken, RemoteAuthProvider, TokenVerifier
 from fastmcp.server.dependencies import get_access_token
 from fastmcp.server.middleware import Middleware, MiddlewareContext
-from pydantic import AnyHttpUrl
+from pydantic import AnyHttpUrl, ConfigDict, TypeAdapter
 
 from haxcms_mcp.client.budget import OutboundBudget
 from haxcms_mcp.client.principal import Principal, current_principal
@@ -145,13 +145,18 @@ class HaxcmsTokenVerifier(TokenVerifier):
         )
 
 
+# clients compare the authorization server named here with the issuer HAXcms publishes, character
+# for character (RFC 8414 section 3.3), so a bare origin must not gain a trailing slash
+_ISSUER_URL = TypeAdapter(AnyHttpUrl, config=ConfigDict(url_preserve_empty_path=True))
+
+
 def build_auth_provider(settings: Settings, client: HaxcmsClient) -> RemoteAuthProvider:
     """The FastMCP auth provider for `HAXCMS_MCP_HTTP_AUTH=haxcms`."""
     public = settings.public_url or f"http://{settings.http_host}:{settings.http_port}"
     authorization_server = settings.authorization_server_url or settings.base_url
     return RemoteAuthProvider(
         token_verifier=HaxcmsTokenVerifier(client),
-        authorization_servers=[AnyHttpUrl(authorization_server)],
+        authorization_servers=[_ISSUER_URL.validate_python(authorization_server.rstrip("/"))],
         base_url=public.rstrip("/"),
         resource_name="HAXcms MCP",
     )

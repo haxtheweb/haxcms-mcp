@@ -22,6 +22,11 @@ hand-written from `git log` for the initial release (PLAN T9.6).
 - `get_theme_settings` on a theme with no settings form returns an empty form instead of
   NOT_FOUND, following HAXcms (haxtheweb/issues#3542 E6); an unknown theme is still NOT_FOUND.
 
+### Fixed
+
+- The protected-resource metadata names the authorization server exactly as HAXcms publishes its
+  issuer (no slash added to a bare origin), so clients that compare the two can sign in.
+
 ### Added
 
 - Site upkeep tools (haxtheweb/issues#3553): `list_trash`, `restore_deleted_page`,

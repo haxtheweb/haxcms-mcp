@@ -410,7 +410,7 @@ stops before it starts and says how to set one; `-m unit` runs need no target. T
 published release on purpose, name it instead:
 
 ```bash
-export HAXCMS_MCP_TEST_HAXCMS_VERSION=26.12.0   # installs @haxtheweb/haxcms-nodejs@26.12.0 from npm
+export HAXCMS_MCP_TEST_HAXCMS_VERSION=26.12.2   # installs @haxtheweb/haxcms-nodejs@26.12.2 from npm
 ```
 
 Every run's header says which HAXcms it is testing (`haxcms target: ...`, with the checkout's

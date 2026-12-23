@@ -7,6 +7,8 @@ hand-written from `git log` for the initial release (PLAN T9.6).
 
 ## [Unreleased]
 
+## [26.12.2] - 2026-12-23
+
 ### Changed
 
 - The 37 typed `add_<block>` tools are opt-in (`HAXCMS_MCP_TYPED_BLOCK_TOOLS=true`):

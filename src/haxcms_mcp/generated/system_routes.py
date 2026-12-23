@@ -1306,6 +1306,16 @@ def get_system_plugin_asset(plugin: str, asset_path: str) -> Route:
     )
 
 
+def get_system_plugin_page(plugin: str, tag: str) -> Route:
+    """GET /system/api/v1/plugins/{plugin}/page/{tag}"""
+    return Route(
+        "getSystemPluginPage",
+        "GET",
+        f"/system/api/v1/plugins/{q(plugin)}/page/{q(tag)}",
+        "none",
+    )
+
+
 # operationId -> (METHOD, path template, required auth), for lookups by id
 OPERATIONS: dict[str, tuple[str, str, str]] = {
     "systemApiDiscovery": ("GET", "/system/api/v1", "none"),
@@ -1498,4 +1508,5 @@ OPERATIONS: dict[str, tuple[str, str, str]] = {
     ),
     "getSystemPluginElements": ("GET", "/system/api/v1/plugins/elements.json", "none"),
     "getSystemPluginAsset": ("GET", "/system/api/v1/plugins/{plugin}/assets/{assetPath}", "none"),
+    "getSystemPluginPage": ("GET", "/system/api/v1/plugins/{plugin}/page/{tag}", "none"),
 }

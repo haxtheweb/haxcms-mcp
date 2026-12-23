@@ -29,11 +29,12 @@ _ATTR_RE = re.compile(r"""([\w-]+)="([^"]*)"|([\w-]+)='([^']*)'""")
 
 
 def _normalise_attr(match: re.Match[str]) -> str:
-    """Server attribute form: entity-decoded value, re-escaping only & and "."""
+    """Server attribute form: entity-decoded value, re-escaping &, ", < and >."""
     name = match.group(1) or match.group(3)
     value = match.group(2) if match.group(1) else match.group(4)
     value = html_module.unescape(value)
     value = value.replace("&", "&amp;").replace('"', "&quot;")
+    value = value.replace("<", "&lt;").replace(">", "&gt;")
     return f'{name}="{value}"'
 
 
@@ -47,9 +48,9 @@ def stored_form(block_html: str) -> str:
       KEPT (shared storage policy, haxtheweb/issues#3273; older builds dropped both);
     * the bare boolean `correct` on assessment `<input>`s is PRESERVED but re-serialised in
       the empty-value form `correct=""` (HAXcms main; older builds dropped it);
-    * attribute VALUES are entity-decoded and re-escaped with only `&` and `"`: JSON
-      attributes (vocab-term links, timeline events) come back double-quoted with
-      `&quot;` and raw `<p>` inside, `&lt;` inside plain values becomes raw `<`,
+    * attribute VALUES are entity-decoded and re-escaped with `&`, `"`, `<` and `>` (both
+      backends; older builds left `<` and `>` raw): JSON attributes (vocab-term links,
+      timeline events) come back double-quoted with `&quot;` and `&lt;p&gt;` inside,
       while text nodes keep their escaping.
     """
     out = re.sub(r" correct(?=>)", ' correct=""', block_html)

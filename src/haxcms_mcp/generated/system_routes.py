@@ -246,6 +246,26 @@ def archive_site(site_name: str) -> Route:
     )
 
 
+def check_site_rename(site_name: str) -> Route:
+    """GET /system/api/v1/sites/{siteName}/rename"""
+    return Route(
+        "checkSiteRename",
+        "GET",
+        f"/system/api/v1/sites/{q(site_name)}/rename",
+        "bearer+user",
+    )
+
+
+def rename_site(site_name: str) -> Route:
+    """POST /system/api/v1/sites/{siteName}/rename"""
+    return Route(
+        "renameSite",
+        "POST",
+        f"/system/api/v1/sites/{q(site_name)}/rename",
+        "bearer+user",
+    )
+
+
 def list_archived_sites() -> Route:
     """GET /system/api/v1/archived-sites - List archived sites so one can be restored"""
     return Route(
@@ -1312,6 +1332,8 @@ OPERATIONS: dict[str, tuple[str, str, str]] = {
     "siteInfoPost": ("POST", "/system/api/v1/sites/{siteName}", "bearer+user"),
     "cloneSite": ("POST", "/system/api/v1/sites/{siteName}/clone", "bearer+user"),
     "archiveSite": ("POST", "/system/api/v1/sites/{siteName}/archive", "bearer+user"),
+    "checkSiteRename": ("GET", "/system/api/v1/sites/{siteName}/rename", "bearer+user"),
+    "renameSite": ("POST", "/system/api/v1/sites/{siteName}/rename", "bearer+user"),
     "listArchivedSites": ("GET", "/system/api/v1/archived-sites", "bearer+user"),
     "restoreArchivedSite": (
         "POST",

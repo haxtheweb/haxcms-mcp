@@ -106,7 +106,7 @@ async def test_protected_resource_metadata_points_at_haxcms(
         response = await http.get(f"{origin}/.well-known/oauth-protected-resource/mcp")
     assert response.status_code == 200, response.text
     metadata = response.json()
-    assert [s.rstrip("/") for s in metadata["authorization_servers"]] == [haxcms.base_url]
+    assert metadata["authorization_servers"] == [haxcms.base_url]
 
 
 async def test_a_valid_haxcms_token_acts_as_that_user(

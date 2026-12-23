@@ -213,3 +213,40 @@ async def test_kit_answers_fill_the_skeleton(client: HaxcmsClient, haxcms: Haxcm
     finally:
         with contextlib.suppress(HaxcmsMcpError):
             await sites_service.archive_site(client, name)
+
+
+@pytest.mark.parametrize(
+    ("kept", "enabled"),
+    [(None, ["feeds", "glossary"]), (["glossary"], ["glossary"]), ([], [])],
+)
+async def test_kit_plugins_are_turned_on(
+    client: HaxcmsClient, haxcms: HaxcmsRuntime, kept: list[str] | None, enabled: list[str]
+) -> None:
+    # haxtheweb/issues#3521: needs a haxcms-nodejs that reads build.plugins
+    assert haxcms.runtime_root is not None
+    skeletons = haxcms.runtime_root / "_config" / "user" / "skeletons"
+    skeletons.mkdir(parents=True, exist_ok=True)
+    kit = {
+        "meta": {"name": "mcp-plug", "machineName": "mcp-plug", "type": "skeleton"},
+        "site": {
+            "name": "mcp-plug",
+            "theme": "clean-one",
+            "plugins": ["feeds", "glossary", "not-a-real-plugin"],
+        },
+        "build": KIT["build"],
+    }
+    (skeletons / "mcp-plug.json").write_text(json.dumps(kit), encoding="utf-8")
+    skeleton = await sites_service.get_skeleton(client, "mcp-plug")
+    assert skeleton.site["plugins"] == ["feeds", "glossary", "not-a-real-plugin"]
+    name = f"p2-plug-{len(enabled)}-{SUFFIX}"
+    try:
+        created = await sites_service.create_site_from_skeleton(
+            client, "mcp-plug", name, plugins=kept
+        )
+        assert created.plugins is not None
+        assert sorted(created.plugins.enabled) == enabled
+        skipped = [s.id for s in created.plugins.skipped]
+        assert skipped == (["not-a-real-plugin"] if kept is None else [])
+    finally:
+        with contextlib.suppress(HaxcmsMcpError):
+            await sites_service.archive_site(client, name)

@@ -188,6 +188,45 @@ class SiteInfo(BaseModel):
         return int(value) if isinstance(value, int) else None
 
 
+class SkippedPlugin(BaseModel):
+    """A plugin a Kit asked for that createSite did not turn on."""
+
+    model_config = ConfigDict(extra="ignore")
+
+    id: str
+    reason: str = "refused"
+    dependencies: list[str] = []
+
+
+class SitePlugins(BaseModel):
+    """createSite's `data.plugins`: what a Kit turned on (haxtheweb/issues#3521)."""
+
+    enabled: list[str] = []
+    skipped: list[SkippedPlugin] = []
+
+    @classmethod
+    def from_api(cls, data: Any) -> SitePlugins | None:
+        """None when the Kit named no plugins, or the HAXcms predates Kit plugins."""
+        if not isinstance(data, dict):
+            return None
+        enabled = data.get("enabled")
+        skipped = data.get("skipped")
+        return cls(
+            enabled=[p for p in enabled if isinstance(p, str)] if isinstance(enabled, list) else [],
+            skipped=[
+                SkippedPlugin(
+                    id=entry["id"],
+                    reason=str(entry.get("reason") or "refused"),
+                    dependencies=[d for d in deps if isinstance(d, str)]
+                    if isinstance(deps := entry.get("dependencies"), list)
+                    else [],
+                )
+                for entry in (skipped if isinstance(skipped, list) else [])
+                if isinstance(entry, dict) and isinstance(entry.get("id"), str)
+            ],
+        )
+
+
 class SiteDetail(BaseModel):
     """Merged view returned by `get_site`: system site info + public summary."""
 
@@ -205,6 +244,8 @@ class SiteDetail(BaseModel):
     created: str | None = None
     updated: str | None = None
     links: dict[str, Any] | None = None
+    # only on a site just made from a Kit that names plugins
+    plugins: SitePlugins | None = None
     warnings: list[str] | None = None
 
     @classmethod

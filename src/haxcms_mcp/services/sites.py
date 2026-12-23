@@ -21,7 +21,7 @@ from typing import Any
 from haxcms_mcp.client import HaxcmsClient, site_api, system_api
 from haxcms_mcp.errors import ErrorCode, HaxcmsMcpError
 from haxcms_mcp.models.common import dump_model
-from haxcms_mcp.models.site import SiteDetail, SiteListEntry
+from haxcms_mcp.models.site import SiteDetail, SiteListEntry, SitePlugins
 from haxcms_mcp.models.skeleton import Skeleton, SkeletonMeta
 from haxcms_mcp.models.theme import Theme
 
@@ -81,6 +81,7 @@ def build_create_payload(
     license: str = DEFAULT_LICENSE,
     skeleton: str | None = None,
     choices: dict[str, Any] | None = None,
+    plugins: list[str] | None = None,
     first_page_title: str | None = None,
     first_page_content: str | None = None,
     home_id: str | None = None,
@@ -93,7 +94,8 @@ def build_create_payload(
     Skeleton site: ``build.skeletonMachineName`` and NO items — the skeleton's
     theme/description/license/pages win over the request. ``choices`` (a Kit's answers, keyed
     by the skeleton's choice ids) go in ``build.choices``; HAXcms fills them into the skeleton
-    (haxtheweb/issues#3434).
+    (haxtheweb/issues#3434). ``plugins`` (which of the plugins the Kit names to turn on) go in
+    ``build.plugins``; left out, HAXcms turns on every one it names (haxtheweb/issues#3521).
     """
     site: dict[str, Any] = {
         "name": name,
@@ -109,6 +111,8 @@ def build_create_payload(
         build["skeletonMachineName"] = skeleton
         if choices is not None:
             build["choices"] = dict(choices)
+        if plugins is not None:
+            build["plugins"] = list(plugins)
     else:
         build["items"] = [
             build_home_item(
@@ -118,6 +122,26 @@ def build_create_payload(
             )
         ]
     return {"site": site, "build": build}
+
+
+def _plugin_warnings(result: SitePlugins) -> list[str]:
+    """One plain sentence per plugin a Kit asked for that is not on."""
+    reasons = {
+        "not-in-kit": "the Kit doesn't name it",
+        "invalid-id": "it is not a plugin id",
+        "not-installed": "it isn't installed on this HAXcms",
+        "blocked": "this HAXcms doesn't allow it",
+        "plugins-unavailable": "plugins are off on this HAXcms",
+    }
+    warnings: list[str] = []
+    for skip in result.skipped:
+        why = (
+            f"it needs {', '.join(skip.dependencies)}"
+            if skip.dependencies
+            else reasons.get(skip.reason, "HAXcms refused it")
+        )
+        warnings.append(f"plugin {skip.id!r} was not turned on: {why}")
+    return warnings
 
 
 def _created_name(data: dict[str, Any], fallback: str) -> str:
@@ -179,6 +203,7 @@ async def create_site(
     license: str | None = None,
     skeleton: str | None = None,
     choices: dict[str, Any] | None = None,
+    plugins: list[str] | None = None,
     first_page_title: str | None = None,
     first_page_content: str | None = None,
 ) -> SiteDetail:
@@ -209,6 +234,7 @@ async def create_site(
         license=license or DEFAULT_LICENSE,
         skeleton=skeleton,
         choices=choices,
+        plugins=plugins,
         first_page_title=first_page_title,
         first_page_content=first_page_content,
     )
@@ -226,6 +252,10 @@ async def create_site(
             f"name {machine!r} was already taken; the server created {actual!r} instead"
         )
     detail = await get_site(client, actual)
+    kit_plugins = SitePlugins.from_api(data.get("plugins"))
+    if kit_plugins is not None:
+        detail.plugins = kit_plugins
+        warnings.extend(_plugin_warnings(kit_plugins))
     if warnings:
         detail.warnings = [*(detail.warnings or []), *warnings]
     return detail
@@ -239,13 +269,16 @@ async def create_site_from_skeleton(
     title: str | None = None,
     description: str = "",
     choices: dict[str, Any] | None = None,
+    plugins: list[str] | None = None,
 ) -> SiteDetail:
     """Create a site pre-populated from an installed skeleton (API-REF §9).
 
     `name` defaults to the skeleton machine name; the skeleton's theme/description/license/pages
     win over anything requested (verified Phase 2: online-course yields 5 pages). `choices`
     answers the skeleton's questions (a Kit's `choices`); HAXcms refuses a wrong or missing
-    required answer with INVALID_ARGUMENT before anything is written.
+    required answer with INVALID_ARGUMENT before anything is written. `plugins` narrows the
+    plugins the skeleton turns on; the site is made even when one can't be, and the detail
+    says which.
     """
     skeleton_name = (skeleton or "").strip()
     if not skeleton_name:
@@ -261,6 +294,7 @@ async def create_site_from_skeleton(
         description=description,
         skeleton=skeleton_name,
         choices=choices,
+        plugins=plugins,
     )
 
 

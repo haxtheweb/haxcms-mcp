@@ -1217,6 +1217,7 @@ Create a site pre-populated from an installed skeleton (a site template).
 | `title` | string \| null | no | null |
 | `description` | string | no | "" |
 | `choices` | object \| null | no | null |
+| `plugins` | array[string] \| null | no | null |
 
 ## `delete_file`
 

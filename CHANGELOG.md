@@ -30,6 +30,9 @@ hand-written from `git log` for the initial release (PLAN T9.6).
 
 ### Added
 
+- `create_site_from_skeleton` takes `plugins`: which of the plugins a Kit names to turn on
+  (`[]` for none, all of them when left out). The result says which are on, and why any aren't
+  (haxtheweb/issues#3521).
 - Site upkeep tools (haxtheweb/issues#3553): `list_trash`, `restore_deleted_page`,
   `purge_deleted_page`, `empty_trash`; `list_archived_sites`, `restore_archived_site`;
   `list_jobs`, `get_job`, `cancel_job`; `list_plugins`, `enable_plugin`, `disable_plugin`,

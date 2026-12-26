@@ -9,6 +9,7 @@ hand-written from `git log` for the initial release (PLAN T9.6).
 
 ### Changed
 
+- Vendored HAXcms specs re-synced to haxcms-nodejs main (ea9a8ca68): client routes added: createSiteFolder, deleteSiteFolder, getSitePluginPageContent, getSitePluginWebMCPTools, getSitePluginXapiVocabulary, getSiteSettings, getSystemPluginWebMCPTools, listSiteFolders, updateSiteFolder, updateSiteSettings. Opened by the nightly upstream-drift job.
 - Vendored HAXcms specs re-synced to haxcms-nodejs main (3d38ce7ed). Opened by the nightly upstream-drift job.
 - Vendored HAXcms specs re-synced to haxcms-nodejs main (9e0ba3870). Opened by the nightly upstream-drift job.
 

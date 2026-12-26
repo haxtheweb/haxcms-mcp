@@ -166,6 +166,26 @@ def update_site_details(site: str) -> Route:
     )
 
 
+def get_site_settings(site: str) -> Route:
+    """GET /x/api/v1/site/settings - Read the site's settings"""
+    return Route(
+        "getSiteSettings",
+        "GET",
+        f"/_sites/{q(site)}/x/api/v1/site/settings",
+        "bearer+site",
+    )
+
+
+def update_site_settings(site: str) -> Route:
+    """PATCH /x/api/v1/site/settings - Change any of the site's settings"""
+    return Route(
+        "updateSiteSettings",
+        "PATCH",
+        f"/_sites/{q(site)}/x/api/v1/site/settings",
+        "bearer+site",
+    )
+
+
 def update_site_outline(site: str) -> Route:
     """PATCH /x/api/v1/site/outline"""
     return Route(
@@ -377,7 +397,7 @@ def get_item_by_id_or_slug(site: str, id_or_slug: str) -> Route:
 
 
 def update_item(site: str, id_or_slug: str) -> Route:
-    """PATCH /x/api/v1/items/{idOrSlug}"""
+    """PATCH /x/api/v1/items/{idOrSlug} - Update an item, by one operation or by its values"""
     return Route(
         "updateItem",
         "PATCH",
@@ -514,6 +534,46 @@ def create_file(site: str) -> Route:
         "createFile",
         "POST",
         f"/_sites/{q(site)}/x/api/v1/files",
+        "bearer+site",
+    )
+
+
+def list_site_folders(site: str) -> Route:
+    """GET /x/api/v1/folders - List every folder under the site's files/"""
+    return Route(
+        "listSiteFolders",
+        "GET",
+        f"/_sites/{q(site)}/x/api/v1/folders",
+        "bearer+site",
+    )
+
+
+def create_site_folder(site: str) -> Route:
+    """POST /x/api/v1/folders - Make a folder under the site's files/"""
+    return Route(
+        "createSiteFolder",
+        "POST",
+        f"/_sites/{q(site)}/x/api/v1/folders",
+        "bearer+site",
+    )
+
+
+def update_site_folder(site: str) -> Route:
+    """PATCH /x/api/v1/folders - Rename a folder, or move files into one"""
+    return Route(
+        "updateSiteFolder",
+        "PATCH",
+        f"/_sites/{q(site)}/x/api/v1/folders",
+        "bearer+site",
+    )
+
+
+def delete_site_folder(site: str) -> Route:
+    """DELETE /x/api/v1/folders - Delete an empty folder"""
+    return Route(
+        "deleteSiteFolder",
+        "DELETE",
+        f"/_sites/{q(site)}/x/api/v1/folders",
         "bearer+site",
     )
 
@@ -868,6 +928,36 @@ def get_site_plugin_elements(site: str) -> Route:
     )
 
 
+def get_site_plugin_web_mcp_tools(site: str) -> Route:
+    """GET /x/api/v1/plugins/webmcp.json"""
+    return Route(
+        "getSitePluginWebMCPTools",
+        "GET",
+        f"/_sites/{q(site)}/x/api/v1/plugins/webmcp.json",
+        "none",
+    )
+
+
+def get_site_plugin_xapi_vocabulary(site: str) -> Route:
+    """GET /x/api/v1/plugins/xapi.json - Get what the blocks of this site's plugins track"""
+    return Route(
+        "getSitePluginXapiVocabulary",
+        "GET",
+        f"/_sites/{q(site)}/x/api/v1/plugins/xapi.json",
+        "none",
+    )
+
+
+def get_site_plugin_page_content(site: str) -> Route:
+    """GET /x/api/v1/plugins/content.html"""
+    return Route(
+        "getSitePluginPageContent",
+        "GET",
+        f"/_sites/{q(site)}/x/api/v1/plugins/content.html",
+        "none",
+    )
+
+
 def get_site_plugin_asset(site: str, plugin: str, asset_path: str) -> Route:
     """GET /x/api/v1/plugins/{plugin}/assets/{assetPath}"""
     return Route(
@@ -940,6 +1030,8 @@ OPERATIONS: dict[str, tuple[str, str, str]] = {
     "updateSiteEditorSettings": ("PATCH", "/_sites/{site}/x/api/v1/site/editor", "bearer+site"),
     "updateSiteSeo": ("PATCH", "/_sites/{site}/x/api/v1/site/seo", "bearer+site"),
     "updateSiteDetails": ("PATCH", "/_sites/{site}/x/api/v1/site/details", "bearer+site"),
+    "getSiteSettings": ("GET", "/_sites/{site}/x/api/v1/site/settings", "bearer+site"),
+    "updateSiteSettings": ("PATCH", "/_sites/{site}/x/api/v1/site/settings", "bearer+site"),
     "updateSiteOutline": ("PATCH", "/_sites/{site}/x/api/v1/site/outline", "bearer+site"),
     "normalizeSiteSlugs": ("POST", "/_sites/{site}/x/api/v1/site/normalize-slugs", "bearer+site"),
     "downloadItemExport": (
@@ -1011,6 +1103,10 @@ OPERATIONS: dict[str, tuple[str, str, str]] = {
     ),
     "listFiles": ("GET", "/_sites/{site}/x/api/v1/files", "bearer+site"),
     "createFile": ("POST", "/_sites/{site}/x/api/v1/files", "bearer+site"),
+    "listSiteFolders": ("GET", "/_sites/{site}/x/api/v1/folders", "bearer+site"),
+    "createSiteFolder": ("POST", "/_sites/{site}/x/api/v1/folders", "bearer+site"),
+    "updateSiteFolder": ("PATCH", "/_sites/{site}/x/api/v1/folders", "bearer+site"),
+    "deleteSiteFolder": ("DELETE", "/_sites/{site}/x/api/v1/folders", "bearer+site"),
     "getFileByUuid": ("GET", "/_sites/{site}/x/api/v1/files/{fileUuid}", "bearer+site"),
     "updateFileByUuid": ("PATCH", "/_sites/{site}/x/api/v1/files/{fileUuid}", "bearer+site"),
     "deleteFileByUuid": ("DELETE", "/_sites/{site}/x/api/v1/files/{fileUuid}", "bearer+site"),
@@ -1090,6 +1186,9 @@ OPERATIONS: dict[str, tuple[str, str, str]] = {
         "bearer+site",
     ),
     "getSitePluginElements": ("GET", "/_sites/{site}/x/api/v1/plugins/elements.json", "none"),
+    "getSitePluginWebMCPTools": ("GET", "/_sites/{site}/x/api/v1/plugins/webmcp.json", "none"),
+    "getSitePluginXapiVocabulary": ("GET", "/_sites/{site}/x/api/v1/plugins/xapi.json", "none"),
+    "getSitePluginPageContent": ("GET", "/_sites/{site}/x/api/v1/plugins/content.html", "none"),
     "getSitePluginAsset": (
         "GET",
         "/_sites/{site}/x/api/v1/plugins/{plugin}/assets/{assetPath}",

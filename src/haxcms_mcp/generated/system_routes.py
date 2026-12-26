@@ -1296,6 +1296,16 @@ def get_system_plugin_elements() -> Route:
     )
 
 
+def get_system_plugin_web_mcp_tools() -> Route:
+    """GET /system/api/v1/plugins/webmcp.json"""
+    return Route(
+        "getSystemPluginWebMCPTools",
+        "GET",
+        "/system/api/v1/plugins/webmcp.json",
+        "none",
+    )
+
+
 def get_system_plugin_asset(plugin: str, asset_path: str) -> Route:
     """GET /system/api/v1/plugins/{plugin}/assets/{assetPath}"""
     return Route(
@@ -1507,6 +1517,7 @@ OPERATIONS: dict[str, tuple[str, str, str]] = {
         "bearer+user",
     ),
     "getSystemPluginElements": ("GET", "/system/api/v1/plugins/elements.json", "none"),
+    "getSystemPluginWebMCPTools": ("GET", "/system/api/v1/plugins/webmcp.json", "none"),
     "getSystemPluginAsset": ("GET", "/system/api/v1/plugins/{plugin}/assets/{assetPath}", "none"),
     "getSystemPluginPage": ("GET", "/system/api/v1/plugins/{plugin}/page/{tag}", "none"),
 }

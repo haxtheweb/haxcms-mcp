@@ -638,7 +638,88 @@ paths:
         "409":
           description: >-
             setAttribution false on a site that holds a lineage: attribution
-            stays on
+            stays on. Also when a plugin refuses the change; nothing is written
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiEnvelope"
+  /x/api/v1/site/settings:
+    get:
+      tags:
+        - site
+      operationId: getSiteSettings
+      summary: Read the site's settings
+      description: >-
+        What the site says about itself in site.json, by name: title,
+        description, license, attribution, the author's details, logo, domain,
+        profiles elsewhere, keywords, MCP servers, home page and the on and
+        off settings. A value is answered as it is stored, and null when the
+        site has none. Theme values are not here (see theme settings).
+      security:
+        - bearerAuth: []
+          siteTokenHeader: []
+      responses:
+        "200":
+          description: The site's settings, in `settings`
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      tags:
+        - site
+      operationId: updateSiteSettings
+      summary: Change any of the site's settings
+      description: >-
+        Changes the settings named in `settings` and leaves every other value
+        in site.json as it is. The values follow the same rules as the
+        settings screens and updateSiteDetails. All are checked before any is
+        written, so a refused save changes nothing. null or an empty value
+        removes a setting; the title and license can't be removed. Settings
+        that belong to a form the site's platform turned off are refused
+        (403), and so is turning attribution off while the site holds a
+        lineage (409).
+      security:
+        - bearerAuth: []
+          siteTokenHeader: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - settings
+              properties:
+                site:
+                  $ref: "#/components/schemas/SiteReference"
+                settings:
+                  $ref: "#/components/schemas/SiteSettings"
+      responses:
+        "200":
+          description: The site's settings after the change, in `settings`
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiEnvelope"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: >-
+            Attribution can't be turned off while the site holds a lineage, or
+            a plugin refused the change. Nothing is written
           content:
             application/json:
               schema:
@@ -2175,7 +2256,21 @@ paths:
       tags:
         - items
       operationId: updateItem
-      summary: Update an item using outline and page detail operations
+      summary: Update an item, by one operation or by its values
+      description: >-
+        Send `operation` with the value it takes to make one change, or send
+        `item` with any of the page's values to make several in one save.
+        With `item`, every value is checked before anything changes, so a
+        refused save changes nothing; a value the page already has is not a
+        change, so a whole page can be sent back safely; and the page is
+        written once, as one version in its history. The changes are made by
+        the same operations: a new title or parent gives the page and the
+        pages below it new addresses where the site makes them
+        automatically. `order` is the page's place among its siblings,
+        counted from 0. A locked page can move; anything else needs
+        `locked: false` in the same save. The page's content is not saved
+        here (see updateContentByIdOrSlug). When both are sent, `operation`
+        is used.
       security:
         - bearerAuth: []
           siteTokenHeader: []
@@ -2187,9 +2282,14 @@ paths:
           application/json:
             schema:
               type: object
-              required:
-                - operation
+              anyOf:
+                - required:
+                    - operation
+                - required:
+                    - item
               properties:
+                item:
+                  $ref: "#/components/schemas/ItemValues"
                 site:
                   $ref: "#/components/schemas/SiteReference"
                 operation:
@@ -2266,8 +2366,18 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
+        "409":
+          description: >-
+            Another page already has the address in `item`, or a plugin
+            refused the change. Nothing is written
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiEnvelope"
         "423":
-          description: The page is locked. Only the setLocked item operation changes a locked page; unlock it first.
+          description: >-
+            The page is locked. Only the setLocked item operation, or an
+            `item` that unlocks it, changes a locked page.
           content:
             application/json:
               schema:
@@ -2883,6 +2993,16 @@ paths:
         - $ref: "#/components/parameters/FilterStartsWith"
         - $ref: "#/components/parameters/FilterNameContains"
         - $ref: "#/components/parameters/FileName"
+        - name: folder
+          in: query
+          description: >-
+            Only the files in this folder under files/ (a leading "files/" is
+            dropped; empty means files/ itself), with the folders in it in
+            data.folders. Files deeper down are not listed. A folder that
+            isn't there is 404. Without this parameter every file in the site
+            is listed and data.folders is not present.
+          schema:
+            type: string
         - $ref: "#/components/parameters/PageLimit"
         - $ref: "#/components/parameters/PageOffset"
         - $ref: "#/components/parameters/Sort"
@@ -2916,6 +3036,8 @@ paths:
             application/xml:
               schema:
                 type: string
+        "400":
+          $ref: "#/components/responses/BadRequest"
         "401":
           $ref: "#/components/responses/Unauthorized"
         "403":
@@ -3020,6 +3142,260 @@ paths:
                 $ref: "#/components/schemas/ApiEnvelope"
         "429":
           $ref: "#/components/responses/TooManyRequests"
+  /x/api/v1/folders:
+    get:
+      tags:
+        - files
+      operationId: listSiteFolders
+      summary: List every folder under the site's files/
+      description: >-
+        Each folder with how much is in it, by path. haxcms-managed/ (the
+        files HAXcms makes), hidden folders and links are left out.
+      security:
+        - bearerAuth: []
+          siteTokenHeader: []
+      responses:
+        "200":
+          description: The folders
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/ApiEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          count:
+                            type: integer
+                          folders:
+                            type: array
+                            items:
+                              $ref: "#/components/schemas/FileFolder"
+                          links:
+                            type: object
+                            additionalProperties:
+                              type: string
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    post:
+      tags:
+        - files
+      operationId: createSiteFolder
+      summary: Make a folder under the site's files/
+      description: >-
+        Makes the folder and any above it that are missing. Names follow the
+        rules of createFile's subfolder; data.message says which rule a
+        refused one breaks. A name already taken is 400.
+      security:
+        - bearerAuth: []
+          siteTokenHeader: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [folder]
+              properties:
+                site:
+                  $ref: "#/components/schemas/SiteReference"
+                folder:
+                  type: string
+                  description: Where, under files/ (media/course-a)
+      responses:
+        "200":
+          description: The new folder
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/ApiEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          folder:
+                            $ref: "#/components/schemas/FileFolder"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+    patch:
+      tags:
+        - files
+      operationId: updateSiteFolder
+      summary: Rename a folder, or move files into one
+      description: >-
+        rename gives folder the name newName where it is; move-files puts
+        files in folder, made if it isn't there. Every file keeps its UUID.
+        What names a file that moves is changed with it, in one commit: page
+        content and metadata, the site's settings, regions, theme settings and
+        slide decks. updateReferences false leaves them, and preview true
+        changes nothing; either way data says what names the files. Nothing is
+        changed when a name is taken (400, data.conflicts lists the paths) or
+        a locked page would have to change (423).
+      security:
+        - bearerAuth: []
+          siteTokenHeader: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [operation, folder]
+              properties:
+                site:
+                  $ref: "#/components/schemas/SiteReference"
+                operation:
+                  type: string
+                  enum: [rename, move-files]
+                folder:
+                  type: string
+                  description: >-
+                    rename: the folder to rename. move-files: the folder to
+                    put them in; empty means files/ itself.
+                newName:
+                  type: string
+                  description: "rename only: its new name, one folder name"
+                files:
+                  type: array
+                  description: "move-files only: the files' UUIDs"
+                  minItems: 1
+                  maxItems: 500
+                  items:
+                    type: string
+                    format: uuid
+                updateReferences:
+                  type: boolean
+                  default: true
+                preview:
+                  type: boolean
+                  default: false
+      responses:
+        "200":
+          description: What changed, or would
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/ApiEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        allOf:
+                          - $ref: "#/components/schemas/FileReferences"
+                          - type: object
+                            properties:
+                              source:
+                                type: string
+                                description: rename only; the folder's old path
+                              folder:
+                                description: >-
+                                  rename: the folder as it is now. move-files:
+                                  the path of the folder.
+                                oneOf:
+                                  - $ref: "#/components/schemas/FileFolder"
+                                  - type: string
+                              files:
+                                description: >-
+                                  rename: how many files are in it. move-files:
+                                  the moved files' records (none for a
+                                  preview).
+                                oneOf:
+                                  - type: integer
+                                  - type: array
+                                    items:
+                                      $ref: "#/components/schemas/FileRecord"
+                              moves:
+                                type: array
+                                description: move-files only; files already there are left out
+                                items:
+                                  type: object
+                                  properties:
+                                    from:
+                                      type: string
+                                    to:
+                                      type: string
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "423":
+          description: >-
+            A locked page names one of the files. data.reason is "locked" and
+            data.lockedPages lists the pages ({ id, title }).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiEnvelope"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+    delete:
+      tags:
+        - files
+      operationId: deleteSiteFolder
+      summary: Delete an empty folder
+      security:
+        - bearerAuth: []
+          siteTokenHeader: []
+      parameters:
+        - name: folder
+          in: query
+          required: true
+          description: The folder, under files/
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/ApiEnvelope"
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          folder:
+                            type: string
+                          deleted:
+                            type: boolean
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: There is something in the folder; nothing was deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiEnvelope"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
   /x/api/v1/files/{fileUuid}:
     get:
       tags:
@@ -3074,8 +3450,10 @@ paths:
       summary: Update or transform a file by UUID
       description: >-
         Supported operation values: rename, convert-jpg, scale, sepia,
-        black-and-white, rotate-90, compress, duplicate. Use the DELETE
-        method for the delete operation instead. A rename also rewrites every
+        black-and-white, rotate-90, compress, duplicate, move. Use the DELETE
+        method for the delete operation instead. move puts the file in folder
+        (made if it isn't there) and keeps its UUID; see updateSiteFolder's
+        move-files for what happens to what names it. A rename also rewrites every
         reference to the file in the site's pages (attribute values such as
         src, source, poster and srcset candidates, keeping their prefix, query
         string and fragment), page metadata and site metadata, in the same
@@ -3107,6 +3485,23 @@ paths:
                     light, medium, heavy, maximum (defaults to medium).
                 newName:
                   type: string
+                folder:
+                  type: string
+                  description: >-
+                    move only, required: the folder under files/ to put the
+                    file in, by the rules of createFile's subfolder. Empty
+                    means files/ itself.
+                updateReferences:
+                  type: boolean
+                  default: true
+                  description: >-
+                    move only: false leaves what names the file as it is
+                preview:
+                  type: boolean
+                  default: false
+                  description: >-
+                    move only: true answers what would change and changes
+                    nothing
       responses:
         "200":
           description: File operation result
@@ -3160,10 +3555,10 @@ paths:
           $ref: "#/components/responses/NotFound"
         "423":
           description: >-
-            rename only: the file is used on locked pages, so it was not
-            renamed and nothing changed. data.reason is "locked" and
+            rename and move only: the file is used on locked pages that would
+            have to change, so nothing was changed. data.reason is "locked" and
             data.lockedPages lists them ({ id, title }); data.message names
-            them. Unlock them, then rename.
+            them. Unlock them, then try again.
           content:
             application/json:
               schema:
@@ -4259,9 +4654,10 @@ paths:
       operationId: getSitePluginElements
       summary: Get the element registry of the plugins installed for this site
       description: >-
-        Tag to absolute URL for the elements of every installed plugin that is
-        not refused (haxcms-plugins spec/07 8.3), including plugins that are
-        off, so blocks already placed keep rendering. wc-autoload merges it
+        Tag to path for the elements of every installed plugin that is not
+        refused (haxcms-plugins spec/07 8.3), including plugins that are off,
+        so blocks already placed keep rendering. Each path is relative to this
+        address (./<plugin>/assets/<file>). wc-autoload merges it
         after the built-in wc-registry.json when the page names it in
         `<meta name="hax-plugin-registry">`. An empty object when there are
         none. No credentials: pages load it for every visitor.
@@ -4275,7 +4671,87 @@ paths:
                 type: object
                 additionalProperties:
                   type: string
-                  format: uri
+                  format: uri-reference
+  /x/api/v1/plugins/webmcp.json:
+    get:
+      tags:
+        - plugins
+      operationId: getSitePluginWebMCPTools
+      summary: Get the WebMCP tools plugins offer to anyone on this site
+      description: >-
+        The tier 0 WebMCP tools of the plugins that are on (haxcms-plugins
+        spec/07 7.3), for an agent in a visitor's own tab. A page names it in `<meta name="hax-plugin-webmcp">` when it lists something. Empty for a private site. No
+        credentials: each tool calls an operation open to visitors. Tools for
+        people signed in are in the contributions response.
+      security: []
+      responses:
+        "200":
+          description: The tools
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [tools]
+                properties:
+                  tools:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/PluginWebMCPTool"
+  /x/api/v1/plugins/xapi.json:
+    get:
+      tags:
+        - plugins
+      operationId: getSitePluginXapiVocabulary
+      summary: Get what the blocks of this site's plugins track
+      description: >-
+        By tag, what each block of the plugins that are on tells learner
+        progress (haxcms-plugins spec/07 8.3): the xAPI statements it sends and
+        whether a page waits for it to be done, or that it sends nothing. The
+        front end adds these to what it knows of its own blocks. A page names
+        the address in `<meta name="hax-plugin-xapi">` when it lists something.
+        An empty object when there are none. No credentials: progress is kept
+        in each visitor's own browser.
+      security: []
+      responses:
+        "200":
+          description: What each block tracks
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties:
+                  $ref: "#/components/schemas/PluginXapiEntry"
+  /x/api/v1/plugins/content.html:
+    get:
+      tags:
+        - plugins
+      operationId: getSitePluginPageContent
+      summary: Get one page's content as the site's plugins leave it
+      description: >-
+        The page's stored content after the plugins' `render.before.content` and
+        `render.after.content` hooks (haxcms-plugins spec/07 8.3), as an HTML
+        fragment. The front end draws it for visitors on every page change. A
+        page names the address in `<meta name="hax-plugin-content">` only when a
+        plugin that is on changes page content. No credentials, and only what a
+        visitor may read: an unpublished or unknown page is 404. Editors work
+        with the page's stored content instead.
+      security: []
+      parameters:
+        - name: page
+          in: query
+          required: true
+          description: The page's id
+          schema:
+            type: string
+      responses:
+        "200":
+          description: The page's content
+          content:
+            text/html:
+              schema:
+                type: string
+        "404":
+          $ref: "#/components/responses/NotFound"
   /x/api/v1/plugins/{plugin}/assets/{assetPath}:
     get:
       tags:
@@ -5003,6 +5479,148 @@ components:
               additionalProperties:
                 type: string
               description: Values for the {placeholders} in the translated text.
+    ItemValues:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        id:
+          type: string
+          description: The page's own id; it can't be changed
+        title:
+          type: string
+        slug:
+          type: string
+          description: The page's address; the page then keeps it when it is renamed or moved
+        overridePathauto:
+          type: boolean
+        description:
+          type: string
+          nullable: true
+        tags:
+          nullable: true
+          oneOf:
+            - type: string
+            - type: array
+              items:
+                type: string
+        icon:
+          type: string
+          nullable: true
+        image:
+          type: string
+          nullable: true
+        relatedItems:
+          nullable: true
+          oneOf:
+            - type: string
+            - type: array
+              items:
+                type: string
+        published:
+          type: boolean
+        hideInMenu:
+          type: boolean
+        locked:
+          type: boolean
+        parent:
+          type: string
+          nullable: true
+        order:
+          type: integer
+          minimum: 0
+    SiteSettings:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+          nullable: true
+        license:
+          type: string
+        attribution:
+          type: boolean
+        authorName:
+          type: string
+          nullable: true
+        authorImage:
+          type: string
+          nullable: true
+        authorEmail:
+          type: string
+          nullable: true
+        authorPhone:
+          type: string
+          nullable: true
+        authorLocation:
+          type: string
+          nullable: true
+        authorWebsite:
+          type: string
+          nullable: true
+        authorWebsite2:
+          type: string
+          nullable: true
+        authorSocialLink:
+          type: string
+          nullable: true
+        authorSocialLink2:
+          type: string
+          nullable: true
+        logo:
+          type: string
+          nullable: true
+        domain:
+          type: string
+          nullable: true
+        sameAs:
+          type: array
+          nullable: true
+          items:
+            type: string
+        keywords:
+          type: array
+          nullable: true
+          items:
+            type: string
+        mcp:
+          type: array
+          nullable: true
+          items:
+            type: string
+        homePageId:
+          type: string
+          nullable: true
+        lang:
+          type: string
+          nullable: true
+        gaID:
+          type: string
+          nullable: true
+        private:
+          type: boolean
+          nullable: true
+        canonical:
+          type: boolean
+          nullable: true
+        pathauto:
+          type: boolean
+          nullable: true
+        publishPagesOn:
+          type: boolean
+          nullable: true
+        sw:
+          type: boolean
+          nullable: true
+        forceUpgrade:
+          type: boolean
+          nullable: true
+        pageCache:
+          type: boolean
+          nullable: true
     SiteReference:
       type: object
       description: >
@@ -5621,6 +6239,14 @@ components:
           type: integer
         page:
           $ref: "#/components/schemas/PageInfo"
+        folder:
+          type: string
+          description: The folder listed (files/...), when one was asked for
+        folders:
+          type: array
+          description: The folders in the folder listed, when one was asked for
+          items:
+            $ref: "#/components/schemas/FileFolder"
         files:
           type: array
           items:
@@ -5638,6 +6264,65 @@ components:
           type: object
           additionalProperties:
             type: string
+    FileFolder:
+      type: object
+      description: A folder under the site's files/
+      properties:
+        path:
+          type: string
+          description: From the site's root (files/media/course-a)
+        name:
+          type: string
+        parent:
+          type: string
+          description: The path of the folder it is in (files for the top)
+        files:
+          type: integer
+          description: Files in it, at any depth
+        folders:
+          type: integer
+          description: Folders in it, at any depth
+        size:
+          type: integer
+          description: Bytes in those files
+    FileReferences:
+      type: object
+      description: What names the files a change moves
+      properties:
+        pages:
+          type: array
+          description: Pages whose content or metadata names one
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              title:
+                type: string
+              locked:
+                type: boolean
+        otherPlaces:
+          type: array
+          description: >-
+            Anything else that names one: the site's settings (site), a region
+            (id and title), a theme's settings (id is the theme) or a slide
+            deck (id is its deck.json)
+          items:
+            type: object
+            properties:
+              type:
+                type: string
+                enum: [site, region, theme-settings, deck]
+              id:
+                type: string
+              title:
+                type: string
+        pagesUpdated:
+          type: integer
+          description: How many pages were changed (0 for a preview, or when references were left alone)
+        referencesUpdated:
+          type: boolean
+          description: Whether all of these were changed to the new place
     UploadLimits:
       type: object
       description: >-
@@ -6800,6 +7485,131 @@ components:
               import:
                 type: string
                 format: uri
+        webmcp:
+          type: array
+          description: >-
+            WebMCP tools of the plugins that are on (haxcms-plugins spec/07 7.3), every tier. Core registers
+            them in the page; a tier 2 tool is confirmed by the person before each call. Empty for the system.
+          items:
+            $ref: "#/components/schemas/PluginWebMCPTool"
+    PluginXapiEntry:
+      description: What one block tracks
+      type: object
+      required: [tag]
+      properties:
+        tag:
+          type: string
+        tracks:
+          description: Only present, and false, for a block that sends nothing
+          type: boolean
+          enum: [false]
+        reason:
+          description: Why the block sends nothing
+          type: string
+        readingCheckpoint:
+          description: Whether page reading notes when a block that sends nothing was on screen
+          type: boolean
+        event:
+          type: string
+          enum: [user-engagement]
+        verbs:
+          type: array
+          items:
+            type: string
+            enum:
+              [
+                answered,
+                attempted,
+                completed,
+                experienced,
+                progressed,
+                interacted,
+              ]
+        objectType:
+          description: The xAPI activity type
+          type: string
+          format: uri
+        interactionType:
+          type: string
+        definition:
+          type: array
+          items:
+            type: string
+        response:
+          type: string
+        result:
+          type: array
+          items:
+            type: string
+        context:
+          type: array
+          items:
+            type: string
+        countsTowardCompletion:
+          description: Whether a page is not done until this block is
+          type: boolean
+        done:
+          description: When the block is done, in words
+          type: string
+    PluginWebMCPTool:
+      type: object
+      required:
+        [
+          plugin,
+          name,
+          title,
+          description,
+          tier,
+          destructive,
+          method,
+          url,
+          inputs,
+          inputSchema,
+          annotations,
+        ]
+      properties:
+        plugin:
+          type: string
+        name:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        tier:
+          type: integer
+          enum: [0, 1, 2]
+          description: 0 reads for anyone, 1 reads for someone signed in, 2 changes the site.
+        destructive:
+          type: boolean
+        method:
+          type: string
+        url:
+          type: string
+          description: "Address of the operation, relative to the site; {name} parts are filled from inputs.path."
+        inputs:
+          type: object
+          description: Which inputs go in the address, the query and the JSON body.
+          properties:
+            path:
+              type: array
+              items: { type: string }
+            query:
+              type: array
+              items: { type: string }
+            body:
+              type: array
+              items: { type: string }
+        inputSchema:
+          type: object
+          additionalProperties: true
+        annotations:
+          type: object
+          properties:
+            readOnlyHint:
+              type: boolean
+            untrustedContentHint:
+              type: boolean
     PluginChoice:
       type: object
       required: [id, title]

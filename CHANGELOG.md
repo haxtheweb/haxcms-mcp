@@ -9,6 +9,7 @@ hand-written from `git log` for the initial release (PLAN T9.6).
 
 ### Changed
 
+- Vendored HAXcms specs re-synced to haxcms-nodejs main (3d38ce7ed). Opened by the nightly upstream-drift job.
 - Vendored HAXcms specs re-synced to haxcms-nodejs main (9e0ba3870). Opened by the nightly upstream-drift job.
 
 ## [26.12.2] - 2026-12-23

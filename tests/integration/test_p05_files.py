@@ -259,7 +259,7 @@ async def test_server_accepts_alternate_multipart_field(client: HaxcmsClient, si
 async def test_disallowed_extension_rejected(mcp: McpTestClient, site: str) -> None:
     """T5.7: a disallowed extension is refused upstream (HTTP 400 -> INVALID_ARGUMENT)."""
     payload = base64.b64encode(SONGLINE_1.read_bytes()).decode("ascii")
-    err = await mcp.call_error("upload_file", source=f"base64:archive.zip:{payload}", site=site)
+    err = await mcp.call_error("upload_file", source=f"base64:program.exe:{payload}", site=site)
     assert "INVALID_ARGUMENT" in err
     assert "File type not allowed" in err
 

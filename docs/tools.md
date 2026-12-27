@@ -1206,6 +1206,7 @@ Create a NEW site from a platform export, by URL or by uploading a file.
 | `theme` | string | no | "clean-one" |
 | `description` | string | no | "" |
 | `license` | string \| null | no | null |
+| `include` | array[string] \| null | no | null |
 
 ## `create_site_from_skeleton`
 

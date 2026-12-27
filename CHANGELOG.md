@@ -9,6 +9,9 @@ hand-written from `git log` for the initial release (PLAN T9.6).
 
 ### Added
 
+- `create_site_from_platform` takes `include`, the kinds of content to bring over (for example
+  only pages and quizzes), for an importer plugin that lets a person choose
+  (https://github.com/haxtheweb/issues/issues/3585).
 - Plugins can offer operations to agents: `list_plugin_operations` lists what the plugins that
   are on for a site let an agent do (operations marked `x-hax-mcp`), `read_plugin_operation`
   calls one that reads and `run_plugin_operation` one that writes (refused in Read-Only Mode).

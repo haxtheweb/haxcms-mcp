@@ -53,7 +53,8 @@ async def test_server_lists_the_registered_tools() -> None:
     by_name = {t.name: t for t in tools}
     # Every tool the server can register: Phases 1-8, templates (haxtheweb/issues#3052),
     # region records (haxtheweb/issues#3408), the site upkeep tools
-    # (haxtheweb/issues#3553) and the 37 opt-in typed block tools — 148 in total.
+    # (haxtheweb/issues#3553), plugin operations (haxtheweb/issues#3524) and the 37 opt-in
+    # typed block tools — 151 in total.
     assert sorted(by_name) == [
         "add_accent_card",
         "add_audio",
@@ -157,6 +158,7 @@ async def test_server_lists_the_registered_tools() -> None:
         "list_jobs",
         "list_page_revisions",
         "list_pages",
+        "list_plugin_operations",
         "list_plugins",
         "list_regions",
         "list_sites",
@@ -171,6 +173,7 @@ async def test_server_lists_the_registered_tools() -> None:
         "move_page",
         "normalize_slugs",
         "purge_deleted_page",
+        "read_plugin_operation",
         "regenerate_alternate_formats",
         "remove_block",
         "rename_file",
@@ -181,6 +184,7 @@ async def test_server_lists_the_registered_tools() -> None:
         "restore_archived_site",
         "restore_deleted_page",
         "restore_page_revision",
+        "run_plugin_operation",
         "save_plugin_settings",
         "save_region",
         "save_site_as_template",
@@ -629,7 +633,7 @@ async def test_typed_block_tools_are_opt_in() -> None:
     """Off by default (haxtheweb/issues#3553): add_block + get_block_schema cover them."""
     async with Client(build_server(_settings())) as client:
         default = {t.name for t in await client.list_tools()}
-    assert len(default) == 111
+    assert len(default) == 114
     assert {"add_block", "get_block_schema", "add_image_from_file", "add_link"} <= default
     assert not default & set(TYPED_BLOCK_TOOLS)
 

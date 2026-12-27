@@ -22,10 +22,10 @@ the per-site API are the contract ([ADR-0001](docs/adr/0001-http-wrapper-over-ru
 
 **What the agent gets**
 
-- **111 tools** — sites, outline, pages, blocks (the catalog-driven `add_block`, with 37 typed
+- **114 tools** — sites, outline, pages, blocks (the catalog-driven `add_block`, with 37 typed
   `add_*` tools for the Core Blocks available opt-in), files, settings, imports, twelve format
-  converters, exports, and site upkeep: the 30-day page trash, archived sites, jobs, plugins,
-  link checks, lineage, revision compares, site-wide find and replace, and block usage. Full
+  converters, exports, and site upkeep: the 30-day page trash, archived sites, jobs, plugins
+  and the operations they offer agents, link checks, lineage, revision compares, site-wide find and replace, and block usage. Full
   reference: [`docs/tools.md`](docs/tools.md).
 - **Resources** — `haxcms://sites`, `haxcms://sites/{site}`, `haxcms://sites/{site}/outline`,
   `haxcms://sites/{site}/pages/{id_or_slug}`, `haxcms://catalog/blocks`,

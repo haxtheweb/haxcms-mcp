@@ -1,0 +1,30 @@
+openapi: 3.1.0
+info: { title: Agent notes, version: 0.1.0 }
+x-hax-scope: site
+paths:
+  /notes:
+    get:
+      operationId: notesList
+      x-hax-mcp: true
+      summary: Notes with a word in them
+      security: [{ bearerAuth: [], siteTokenHeader: [] }]
+      parameters:
+        - { name: q, in: query, description: A word, schema: { type: string } }
+      responses: { "200": { description: OK } }
+  /notes/{id}:
+    put:
+      operationId: notesChange
+      x-hax-mcp: true
+      summary: Change a note
+      security: [{ bearerAuth: [], siteTokenHeader: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody: { content: { application/json: { schema: { type: object, properties: { text: { type: string } } } } } }
+      responses: { "200": { description: OK }, "422": { description: Not valid } }
+    delete:
+      operationId: notesDelete
+      summary: Delete a note
+      security: [{ bearerAuth: [], siteTokenHeader: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses: { "200": { description: OK } }

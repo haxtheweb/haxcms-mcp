@@ -337,6 +337,30 @@ async def _resolve_platform(
     )
 
 
+def _checked_include(include: list[str], inspected: dict[str, Any]) -> list[str]:
+    """The kinds to bring over, held to what the importer says can be chosen.
+
+    A name it does not know is refused here: the importer would drop it, and with none
+    left it brings everything over.
+    """
+    available = inspected.get("selectable")
+    if not isinstance(available, list) or not available:
+        raise HaxcmsMcpError(
+            ErrorCode.INVALID_ARGUMENT,
+            "this import has no kinds of content to choose from",
+            hint="leave out include to bring everything over",
+        )
+    kinds = list(dict.fromkeys(kind.strip() for kind in include))
+    unknown = [kind for kind in kinds if kind not in available]
+    if unknown:
+        raise HaxcmsMcpError(
+            ErrorCode.INVALID_ARGUMENT,
+            f"this import can't pick out: {', '.join(repr(kind) for kind in unknown)}",
+            hint=f"kinds in this source: {', '.join(str(kind) for kind in available)}",
+        )
+    return kinds
+
+
 async def create_site_from_platform(
     client: HaxcmsClient,
     name: str,
@@ -348,6 +372,7 @@ async def create_site_from_platform(
     theme: str = sites_service.DEFAULT_THEME,
     description: str = "",
     license: str | None = None,
+    include: list[str] | None = None,
 ) -> SiteDetail:
     """Create a NEW site from a platform export (POST site/import/{platform}).
 
@@ -360,6 +385,8 @@ async def create_site_from_platform(
     The import's `files`/`siteFiles` ride along in `build` for createSite to bring in;
     `license` defaults to the import's `site.license`, else by-sa. A site made from an
     uploaded file is named after the file by HAXcms; `name` still decides the folder.
+    `include` keeps only those kinds of content; it is checked against what the importer
+    says can be chosen in this source (site/import/{platform}/inspect) before importing.
     """
     machine = sites_service.validate_site_name(name)
     repo_url = (url or "").strip()
@@ -399,20 +426,25 @@ async def create_site_from_platform(
                 ErrorCode.INVALID_ARGUMENT,
                 f"{plugin.id} takes {', '.join(uploads)} files",
             )
+    if include and plugin is None:
+        raise HaxcmsMcpError(
+            ErrorCode.INVALID_ARGUMENT,
+            f"{normalized} has no kinds of content to choose from",
+            hint="leave out include to bring everything over",
+        )
+    given: dict[str, Any] = {"repo_url": repo_url, "method": "site"}
+    if source_ref:
+        given = {
+            "filename": source_file.filename,
+            "content": source_file.data,
+            "mimetype": source_file.mimetype,
+            "method": "site",
+        }
     try:
-        if source_ref:
-            data = await system_api.import_platform(
-                client,
-                normalized,
-                filename=source_file.filename,
-                content=source_file.data,
-                mimetype=source_file.mimetype,
-                method="site",
-            )
-        else:
-            data = await system_api.import_platform(
-                client, normalized, repo_url=repo_url, method="site"
-            )
+        if include:
+            counted = await system_api.import_platform(client, normalized, **given, inspect=True)
+            given["include"] = _checked_include(include, counted)
+        data = await system_api.import_platform(client, normalized, **given)
     except HaxcmsMcpError as exc:
         if exc.code is ErrorCode.INVALID_ARGUMENT and (
             "SSRF" in exc.message or "fetch" in exc.message.lower()

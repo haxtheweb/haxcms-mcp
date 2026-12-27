@@ -115,6 +115,7 @@ def register_import_tools(mcp: FastMCP, settings: Settings, client: HaxcmsClient
         theme: str = "clean-one",
         description: str = "",
         license: str | None = None,
+        include: list[str] | None = None,
     ) -> dict[str, Any]:
         """Create a NEW site from a platform export, by URL or by uploading a file.
 
@@ -130,6 +131,10 @@ def register_import_tools(mcp: FastMCP, settings: Settings, client: HaxcmsClient
         - `source`: a file to upload (a local path, URL or `base64:<name>:<payload>`), for an
           importer plugin whose `input` lists upload; the file must be one of its `uploads`
           types (for example a .zip of a Hugo site, or an .imscc cartridge).
+        `include` brings over only those kinds of content, for an importer plugin that lets
+        you choose (importer-cartridge: syllabus, page, assignment, discussion, quiz, link).
+        A kind the source does not hold is refused, naming the ones it does; leave it out
+        for everything.
         For LOCAL HTML use create_site_from_document instead. Imports may bring asset
         download maps which the server applies during creation. `theme` must exist in
         the live registry; `license` defaults to the import's own license, else by-sa.
@@ -146,6 +151,7 @@ def register_import_tools(mcp: FastMCP, settings: Settings, client: HaxcmsClient
             theme=theme,
             description=description,
             license=license,
+            include=include,
         )
         return dump_model(result)
 

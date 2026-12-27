@@ -674,6 +674,72 @@ async def test_create_site_from_platform_holds_plugin_importers_to_what_they_tak
     assert fake.create_bodies == []
 
 
+COURSE_KINDS = {
+    "counted": True,
+    "kinds": {"page": 12, "quiz": 5, "files": 30},
+    "selectable": ["page", "quiz"],
+}
+
+
+@respx.mock
+async def test_create_site_from_platform_brings_over_only_the_kinds_named() -> None:
+    fake = FakeInstance()
+    fake.install()
+    respx.get(CONTRIB_URL).mock(return_value=ok(PLUGIN_CHOICES))
+    inspect = respx.post(url__regex=r".*/site/import/[^/]+/inspect$").mock(
+        return_value=ok(COURSE_KINDS)
+    )
+    async with HaxcmsClient(make_settings()) as client:
+        await imports_service.create_site_from_platform(
+            client,
+            "course",
+            "cartridge",
+            settings=make_settings(),
+            source=_zip_source("course.imscc"),
+            include=["quiz", " page", "quiz"],
+        )
+        await imports_service.create_site_from_platform(
+            client, "notes", "hugo", "https://example.org/notes.zip", include=["page"]
+        )
+    assert inspect.call_count == 2
+    # the count is asked about the source itself, not about a choice
+    assert b"include" not in inspect.calls[0].request.content
+    upload, remote = fake.platform_bodies
+    assert 'name="include"' in upload["multipart"]
+    assert "quiz,page" in upload["multipart"]
+    assert remote["include"] == ["page"]
+
+
+@pytest.mark.parametrize(
+    ("platform", "include", "inspected", "needle"),
+    [
+        ("hugo", ["quizes"], COURSE_KINDS, "kinds in this source: page, quiz"),
+        ("hugo", ["files"], COURSE_KINDS, "can't pick out: 'files'"),
+        ("hugo", ["page"], {"counted": True, "kinds": {"page": 3}}, "no kinds of content"),
+        ("hugo", ["page"], {"counted": False}, "no kinds of content"),
+        ("wordpress", ["page"], COURSE_KINDS, "no kinds of content"),
+    ],
+)
+@respx.mock
+async def test_create_site_from_platform_refuses_kinds_it_cannot_choose(
+    platform: str, include: list[str], inspected: dict[str, Any], needle: str
+) -> None:
+    fake = FakeInstance()
+    fake.install()
+    respx.get(CONTRIB_URL).mock(return_value=ok(PLUGIN_CHOICES))
+    respx.post(url__regex=r".*/site/import/[^/]+/inspect$").mock(return_value=ok(inspected))
+    async with HaxcmsClient(make_settings()) as client:
+        with pytest.raises(HaxcmsMcpError) as excinfo:
+            await imports_service.create_site_from_platform(
+                client, "site-x", platform, "https://example.org/a.zip", include=include
+            )
+    err = excinfo.value
+    assert err.code is ErrorCode.INVALID_ARGUMENT
+    assert needle in f"{err.message} {err.hint or ''}"
+    assert fake.platform_bodies == []
+    assert fake.create_bodies == []
+
+
 @pytest.mark.parametrize(
     ("contributions", "expected_path"),
     [

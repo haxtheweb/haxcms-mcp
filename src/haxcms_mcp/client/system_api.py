@@ -273,6 +273,8 @@ async def import_platform(
     method: str | None = None,
     content_type: str | None = None,
     parent_id: str | None = None,
+    include: list[str] | None = None,
+    inspect: bool = False,
 ) -> dict[str, Any]:
     """POST site/import/{platform} -> `{items, filename, files?, siteFiles?, site?}`.
 
@@ -284,9 +286,17 @@ async def import_platform(
     platform (unknown -> 400 'Unsupported import platform'). `repoUrl` passes the
     safeFetch SSRF guard: private, loopback and link-local addresses are refused with
     400 `data.error`, and fetch failures are 400 too.
+
+    `include` names the kinds of content an importer plugin should bring over (a list in
+    JSON, comma-separated text in a form). `inspect` posts the same request to
+    site/import/{platform}/inspect instead, which only counts what is there:
+    `{counted, kinds?, selectable?, ...}`.
     """
-    route = routes.site_import_by_platform(platform.strip().lower())
+    name = platform.strip().lower()
+    route = routes.site_import_inspect(name) if inspect else routes.site_import_by_platform(name)
     form = _import_form(method, content_type, parent_id)
+    if include:
+        form["include"] = ",".join(include) if content is not None else include
     if content is not None:
         if filename is None:
             raise HaxcmsMcpError(

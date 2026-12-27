@@ -104,15 +104,6 @@ PHP_PARITY_GAPS: dict[str, str] = {
     "tests/integration/test_p07_converters.py": (
         "converter output (markdown, pretty-print, pdf, pptx, xlsx) differs between backends"
     ),
-    "tests/integration/test_p07_create_site_from_document.py": (
-        "docx import output differs between backends"
-    ),
-    "tests/integration/test_p07_import_document.py::test_docx_method_branch_attaches_flat_pages_under_a_parent": (  # noqa: E501
-        "docx import output differs between backends"
-    ),
-    "tests/integration/test_p07_import_document.py::test_docx_method_page_wraps_everything_into_one_page": (  # noqa: E501
-        "docx import output differs between backends"
-    ),
 }
 
 

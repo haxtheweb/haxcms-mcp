@@ -86,6 +86,16 @@ def update_site_alternative_formats(site: str) -> Route:
     )
 
 
+def get_site_link_checks(site: str) -> Route:
+    """GET /x/api/v1/site/check-links - Read the last answer for each outside link"""
+    return Route(
+        "getSiteLinkChecks",
+        "GET",
+        f"/_sites/{q(site)}/x/api/v1/site/check-links",
+        "bearer+site",
+    )
+
+
 def check_site_links(site: str) -> Route:
     """POST /x/api/v1/site/check-links"""
     return Route(
@@ -96,12 +106,52 @@ def check_site_links(site: str) -> Route:
     )
 
 
+def rebuild_site_media_index(site: str) -> Route:
+    """POST /x/api/v1/site/media-index - Rebuild the image and video lists of every page"""
+    return Route(
+        "rebuildSiteMediaIndex",
+        "POST",
+        f"/_sites/{q(site)}/x/api/v1/site/media-index",
+        "bearer+site",
+    )
+
+
 def report_site_page_check(site: str) -> Route:
     """POST /x/api/v1/site/page-check - Store page check results for pages of this site"""
     return Route(
         "reportSitePageCheck",
         "POST",
         f"/_sites/{q(site)}/x/api/v1/site/page-check",
+        "bearer+site",
+    )
+
+
+def get_site_insights(site: str) -> Route:
+    """GET /x/api/v1/site/insights - What Reports keeps for this site"""
+    return Route(
+        "getSiteInsights",
+        "GET",
+        f"/_sites/{q(site)}/x/api/v1/site/insights",
+        "bearer+site",
+    )
+
+
+def update_site_insights(site: str) -> Route:
+    """PATCH /x/api/v1/site/insights - Change this site's Reports settings"""
+    return Route(
+        "updateSiteInsights",
+        "PATCH",
+        f"/_sites/{q(site)}/x/api/v1/site/insights",
+        "bearer+site",
+    )
+
+
+def add_site_insights_scan(site: str) -> Route:
+    """POST /x/api/v1/site/insights/scans - Keep the totals of a scan of this site"""
+    return Route(
+        "addSiteInsightsScan",
+        "POST",
+        f"/_sites/{q(site)}/x/api/v1/site/insights/scans",
         "bearer+site",
     )
 
@@ -162,6 +212,26 @@ def update_site_details(site: str) -> Route:
         "updateSiteDetails",
         "PATCH",
         f"/_sites/{q(site)}/x/api/v1/site/details",
+        "bearer+site",
+    )
+
+
+def get_site_settings(site: str) -> Route:
+    """GET /x/api/v1/site/settings - Read the site's settings"""
+    return Route(
+        "getSiteSettings",
+        "GET",
+        f"/_sites/{q(site)}/x/api/v1/site/settings",
+        "bearer+site",
+    )
+
+
+def update_site_settings(site: str) -> Route:
+    """PATCH /x/api/v1/site/settings - Change any of the site's settings"""
+    return Route(
+        "updateSiteSettings",
+        "PATCH",
+        f"/_sites/{q(site)}/x/api/v1/site/settings",
         "bearer+site",
     )
 
@@ -377,7 +447,7 @@ def get_item_by_id_or_slug(site: str, id_or_slug: str) -> Route:
 
 
 def update_item(site: str, id_or_slug: str) -> Route:
-    """PATCH /x/api/v1/items/{idOrSlug}"""
+    """PATCH /x/api/v1/items/{idOrSlug} - Update an item, by one operation or by its values"""
     return Route(
         "updateItem",
         "PATCH",
@@ -514,6 +584,46 @@ def create_file(site: str) -> Route:
         "createFile",
         "POST",
         f"/_sites/{q(site)}/x/api/v1/files",
+        "bearer+site",
+    )
+
+
+def list_site_folders(site: str) -> Route:
+    """GET /x/api/v1/folders - List every folder under the site's files/"""
+    return Route(
+        "listSiteFolders",
+        "GET",
+        f"/_sites/{q(site)}/x/api/v1/folders",
+        "bearer+site",
+    )
+
+
+def create_site_folder(site: str) -> Route:
+    """POST /x/api/v1/folders - Make a folder under the site's files/"""
+    return Route(
+        "createSiteFolder",
+        "POST",
+        f"/_sites/{q(site)}/x/api/v1/folders",
+        "bearer+site",
+    )
+
+
+def update_site_folder(site: str) -> Route:
+    """PATCH /x/api/v1/folders - Rename a folder, or move files into one"""
+    return Route(
+        "updateSiteFolder",
+        "PATCH",
+        f"/_sites/{q(site)}/x/api/v1/folders",
+        "bearer+site",
+    )
+
+
+def delete_site_folder(site: str) -> Route:
+    """DELETE /x/api/v1/folders - Delete an empty folder"""
+    return Route(
+        "deleteSiteFolder",
+        "DELETE",
+        f"/_sites/{q(site)}/x/api/v1/folders",
         "bearer+site",
     )
 
@@ -868,6 +978,46 @@ def get_site_plugin_elements(site: str) -> Route:
     )
 
 
+def get_site_plugin_web_mcp_tools(site: str) -> Route:
+    """GET /x/api/v1/plugins/webmcp.json"""
+    return Route(
+        "getSitePluginWebMCPTools",
+        "GET",
+        f"/_sites/{q(site)}/x/api/v1/plugins/webmcp.json",
+        "none",
+    )
+
+
+def get_site_plugin_xapi_vocabulary(site: str) -> Route:
+    """GET /x/api/v1/plugins/xapi.json - Get what the blocks of this site's plugins track"""
+    return Route(
+        "getSitePluginXapiVocabulary",
+        "GET",
+        f"/_sites/{q(site)}/x/api/v1/plugins/xapi.json",
+        "none",
+    )
+
+
+def check_site_insights(site: str) -> Route:
+    """POST /x/api/v1/plugins/insights.check"""
+    return Route(
+        "checkSiteInsights",
+        "POST",
+        f"/_sites/{q(site)}/x/api/v1/plugins/insights.check",
+        "bearer+site",
+    )
+
+
+def get_site_plugin_page_content(site: str) -> Route:
+    """GET /x/api/v1/plugins/content.html"""
+    return Route(
+        "getSitePluginPageContent",
+        "GET",
+        f"/_sites/{q(site)}/x/api/v1/plugins/content.html",
+        "none",
+    )
+
+
 def get_site_plugin_asset(site: str, plugin: str, asset_path: str) -> Route:
     """GET /x/api/v1/plugins/{plugin}/assets/{assetPath}"""
     return Route(
@@ -932,14 +1082,21 @@ OPERATIONS: dict[str, tuple[str, str, str]] = {
         "/_sites/{site}/x/api/v1/site/updateAlternativeFormats",
         "bearer+site",
     ),
+    "getSiteLinkChecks": ("GET", "/_sites/{site}/x/api/v1/site/check-links", "bearer+site"),
     "checkSiteLinks": ("POST", "/_sites/{site}/x/api/v1/site/check-links", "bearer+site"),
+    "rebuildSiteMediaIndex": ("POST", "/_sites/{site}/x/api/v1/site/media-index", "bearer+site"),
     "reportSitePageCheck": ("POST", "/_sites/{site}/x/api/v1/site/page-check", "bearer+site"),
+    "getSiteInsights": ("GET", "/_sites/{site}/x/api/v1/site/insights", "bearer+site"),
+    "updateSiteInsights": ("PATCH", "/_sites/{site}/x/api/v1/site/insights", "bearer+site"),
+    "addSiteInsightsScan": ("POST", "/_sites/{site}/x/api/v1/site/insights/scans", "bearer+site"),
     "updateSiteAppearance": ("PATCH", "/_sites/{site}/x/api/v1/site/appearance", "bearer+site"),
     "updateSitePlatform": ("PATCH", "/_sites/{site}/x/api/v1/site/platform", "bearer+site"),
     "updateSiteAllowedBlocks": ("PATCH", "/_sites/{site}/x/api/v1/site/blocks", "bearer+site"),
     "updateSiteEditorSettings": ("PATCH", "/_sites/{site}/x/api/v1/site/editor", "bearer+site"),
     "updateSiteSeo": ("PATCH", "/_sites/{site}/x/api/v1/site/seo", "bearer+site"),
     "updateSiteDetails": ("PATCH", "/_sites/{site}/x/api/v1/site/details", "bearer+site"),
+    "getSiteSettings": ("GET", "/_sites/{site}/x/api/v1/site/settings", "bearer+site"),
+    "updateSiteSettings": ("PATCH", "/_sites/{site}/x/api/v1/site/settings", "bearer+site"),
     "updateSiteOutline": ("PATCH", "/_sites/{site}/x/api/v1/site/outline", "bearer+site"),
     "normalizeSiteSlugs": ("POST", "/_sites/{site}/x/api/v1/site/normalize-slugs", "bearer+site"),
     "downloadItemExport": (
@@ -1011,6 +1168,10 @@ OPERATIONS: dict[str, tuple[str, str, str]] = {
     ),
     "listFiles": ("GET", "/_sites/{site}/x/api/v1/files", "bearer+site"),
     "createFile": ("POST", "/_sites/{site}/x/api/v1/files", "bearer+site"),
+    "listSiteFolders": ("GET", "/_sites/{site}/x/api/v1/folders", "bearer+site"),
+    "createSiteFolder": ("POST", "/_sites/{site}/x/api/v1/folders", "bearer+site"),
+    "updateSiteFolder": ("PATCH", "/_sites/{site}/x/api/v1/folders", "bearer+site"),
+    "deleteSiteFolder": ("DELETE", "/_sites/{site}/x/api/v1/folders", "bearer+site"),
     "getFileByUuid": ("GET", "/_sites/{site}/x/api/v1/files/{fileUuid}", "bearer+site"),
     "updateFileByUuid": ("PATCH", "/_sites/{site}/x/api/v1/files/{fileUuid}", "bearer+site"),
     "deleteFileByUuid": ("DELETE", "/_sites/{site}/x/api/v1/files/{fileUuid}", "bearer+site"),
@@ -1090,6 +1251,10 @@ OPERATIONS: dict[str, tuple[str, str, str]] = {
         "bearer+site",
     ),
     "getSitePluginElements": ("GET", "/_sites/{site}/x/api/v1/plugins/elements.json", "none"),
+    "getSitePluginWebMCPTools": ("GET", "/_sites/{site}/x/api/v1/plugins/webmcp.json", "none"),
+    "getSitePluginXapiVocabulary": ("GET", "/_sites/{site}/x/api/v1/plugins/xapi.json", "none"),
+    "checkSiteInsights": ("POST", "/_sites/{site}/x/api/v1/plugins/insights.check", "bearer+site"),
+    "getSitePluginPageContent": ("GET", "/_sites/{site}/x/api/v1/plugins/content.html", "none"),
     "getSitePluginAsset": (
         "GET",
         "/_sites/{site}/x/api/v1/plugins/{plugin}/assets/{assetPath}",

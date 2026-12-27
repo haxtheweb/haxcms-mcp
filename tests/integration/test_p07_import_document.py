@@ -109,12 +109,10 @@ async def test_docx_method_branch_attaches_flat_pages_under_a_parent(
         site=site,
     )
     created = result["created"]
-    # branch mode keeps ONLY the top-level headings, flat, wired under the parent;
-    # the bulk create stores the importer's records verbatim, so `indent` stays 0 —
-    # the nesting lives in the parent references, not the indent counters
+    # branch mode keeps ONLY the top-level headings, flat, one level below the parent
     assert _titles(result) == ["Biology 101 Syllabus", "Appendix: Lab Safety"]
     assert all(item["parent"] == parent["id"] for item in created)
-    assert all(item["indent"] == 0 for item in created)
+    assert all(item["indent"] == parent["indent"] + 1 for item in created)
 
 
 async def test_docx_method_page_wraps_everything_into_one_page(

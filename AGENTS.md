@@ -28,7 +28,7 @@ uv run python scripts/gen_tools.py --check
 uv run python scripts/gen_routes.py --check
 uv run python scripts/gen_tool_docs.py --check
 uv run pytest -m unit
-HAXCMS_MCP_TEST_HAXCMS_DIR=../haxcms-nodejs uv run pytest -m "integration or functional"
+HAXCMS_MCP_TEST_HAXCMS_DIR=../haxcms-nodejs uv run pytest -m "not unit and not e2e"
 ```
 
 ## Releases

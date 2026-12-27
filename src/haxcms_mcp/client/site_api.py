@@ -43,7 +43,9 @@ from haxcms_mcp.client.envelope import (
     unwrap_full,
     unwrap_list,
 )
+from haxcms_mcp.errors import ErrorCode, HaxcmsMcpError
 from haxcms_mcp.generated import site_routes as routes
+from haxcms_mcp.generated.route import q
 
 # --- Phase 2: public site-level reads -------------------------------------------------
 
@@ -835,3 +837,46 @@ async def save_plugin_settings(
         site=site,
     )
     return unwrap_dict(response)
+
+
+# --- Operations plugins add (haxtheweb/issues#3524) ---------------------------------------
+
+
+async def plugins_contract(client: HaxcmsClient, site: str) -> dict[str, Any]:
+    """GET plugins/openapi.json -> the OpenAPI document (no envelope) of what the plugins that
+    are ON for this site add to its API."""
+    response = await client.call(routes.get_site_plugins_open_api_json(site), site=site)
+    return unwrap_full(response)
+
+
+async def call_plugin_operation(
+    client: HaxcmsClient,
+    site: str,
+    method: str,
+    path: str,
+    *,
+    query: dict[str, Any] | None = None,
+    body: dict[str, Any] | None = None,
+) -> Any:
+    """Call one plugin operation -> its JSON answer as sent (plugins add no envelope).
+
+    `path` is the site API path from the plugins' OpenAPI document with its parameters filled
+    in (`services/plugin_operations.py` builds and checks it); there is no generated route
+    because which operations exist depends on the plugins a site has on.
+    """
+    response = await client.request(
+        method,
+        f"/_sites/{q(site)}{path}",
+        params=query or None,
+        json=body,
+        auth="bearer+site",
+        site=site,
+    )
+    if response.status_code >= 400:
+        raise error_from_response(response)
+    try:
+        return response.json()
+    except ValueError as exc:
+        raise HaxcmsMcpError(
+            ErrorCode.UPSTREAM_ERROR, f"expected JSON from {response.request.url.path}"
+        ) from exc

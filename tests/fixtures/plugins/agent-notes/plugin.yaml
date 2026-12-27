@@ -1,0 +1,16 @@
+# A plugin for the live tests: what a site plugin offers to agents, and what it keeps to itself.
+specVersion: "0.1.0"
+id: agent-notes
+uuid: 7b1e6c1a-4f0e-4d8e-9a53-1f0f7c6f2a11
+title: Agent notes
+description: Test plugin with operations for agents.
+version: 0.1.0
+enableScopes: [site]
+category: content
+license: Apache-2.0
+runtimes: [nodejs, php]
+entry:
+  nodejs: src/nodejs/index.js
+  php: src/php/Plugin.php
+openapi: config/openapi.yaml
+staticCapable: false

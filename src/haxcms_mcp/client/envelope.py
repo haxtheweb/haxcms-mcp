@@ -59,6 +59,9 @@ def response_message(response: httpx.Response) -> str:
             return data
         if isinstance(body.get("message"), str):
             return str(body["message"])
+        # a plugin's own operation answers `{error}` with no envelope around it
+        if isinstance(body.get("error"), str):
+            return str(body["error"])
     return response.text.strip()[:500] or f"HTTP {response.status_code}"
 
 

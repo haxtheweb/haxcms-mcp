@@ -7,6 +7,14 @@ hand-written from `git log` for the initial release (PLAN T9.6).
 
 ## [Unreleased]
 
+### Added
+
+- Plugins can offer operations to agents: `list_plugin_operations` lists what the plugins that
+  are on for a site let an agent do (operations marked `x-hax-mcp`), `read_plugin_operation`
+  calls one that reads and `run_plugin_operation` one that writes (refused in Read-Only Mode).
+  A plugin that is off offers nothing. Events are the first to use it
+  (https://github.com/haxtheweb/issues/issues/3524).
+
 ### Changed
 
 - Vendored HAXcms specs re-synced to haxcms-nodejs main (3d38ce7ed). Opened by the nightly upstream-drift job.

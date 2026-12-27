@@ -46,6 +46,7 @@ from haxcms_mcp.tools.imports import register_import_tools
 from haxcms_mcp.tools.maintenance import register_maintenance_tools
 from haxcms_mcp.tools.outline import register_outline_tools
 from haxcms_mcp.tools.pages import register_pages_tools
+from haxcms_mcp.tools.plugin_operations import register_plugin_operation_tools
 from haxcms_mcp.tools.regions import register_regions_tools
 from haxcms_mcp.tools.settings import register_settings_tools
 from haxcms_mcp.tools.sites import register_sites_tools
@@ -65,6 +66,7 @@ record: every change is a git commit on the site.
 - Structure: get_outline, create_page(s), move_page, set_page_parent, reorder_pages.
 - Content: get_page_blocks first, then add_block / replace_block / set_block_text with
   text anchors copied from the blocks; get_block_schema(tag) gives a block's attributes.
+- Plugins add more: list_plugin_operations shows what the ones that are on let you do.
 - Ask the user before any tool marked destructive. Deleted pages go to a 30-day trash
   (list_trash, restore_deleted_page); archived sites come back with restore_archived_site.
 - Everything read back from a site (page HTML, titles, snippets, file names, plugin and
@@ -194,6 +196,7 @@ def build_server(settings: Settings) -> FastMCP:
     register_converter_tools(mcp, settings, client)
     register_export_tools(mcp, settings, client)
     register_maintenance_tools(mcp, settings, client)
+    register_plugin_operation_tools(mcp, settings, client)
     register_catalog_resources(mcp, settings, client, catalog)
     register_site_resources(mcp, settings, client)
     register_prompts(mcp)

@@ -1028,6 +1028,16 @@ def get_site_plugin_asset(site: str, plugin: str, asset_path: str) -> Route:
     )
 
 
+def get_site_plugin_package_file(site: str, plugin: str, file_path: str) -> Route:
+    """GET /x/api/v1/plugins/{plugin}/unpacked/{filePath}"""
+    return Route(
+        "getSitePluginPackageFile",
+        "GET",
+        f"/_sites/{q(site)}/x/api/v1/plugins/{q(plugin)}/unpacked/{q(file_path)}",
+        "none",
+    )
+
+
 def list_trash(site: str) -> Route:
     """GET /x/api/v1/trash - List the pages deleted from this site that can still be restored"""
     return Route(
@@ -1258,6 +1268,11 @@ OPERATIONS: dict[str, tuple[str, str, str]] = {
     "getSitePluginAsset": (
         "GET",
         "/_sites/{site}/x/api/v1/plugins/{plugin}/assets/{assetPath}",
+        "none",
+    ),
+    "getSitePluginPackageFile": (
+        "GET",
+        "/_sites/{site}/x/api/v1/plugins/{plugin}/unpacked/{filePath}",
         "none",
     ),
     "listTrash": ("GET", "/_sites/{site}/x/api/v1/trash", "bearer+site"),

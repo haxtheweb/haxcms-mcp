@@ -6,6 +6,6 @@ Identity of the vendored HAXcms specs; compat.py compares the live instance with
 from __future__ import annotations
 
 HAXCMS_VERSION = "26.12.2"
-HAXCMS_COMMIT = "603cbaa6"
-SYSTEM_SPEC_SHA256 = "d4e8d8b972d1e13850bdf0d34a82bb92524bd3b88e399c575f7770458afeb5b2"
-SITE_SPEC_SHA256 = "a023feae5a51b7de6ee9a1c5b1805c7ffab0c5614daac005b9a108101746bbe6"
+HAXCMS_COMMIT = "9daba6a1"
+SYSTEM_SPEC_SHA256 = "93de611df69eb4f8e60f258bf9f405b368f8b53e39a3b6c1a2dad594fbac78d8"
+SITE_SPEC_SHA256 = "198d03e4664b89efed47905adfc06e37b8464796478f7ef1f59b6e4a72f3f824"

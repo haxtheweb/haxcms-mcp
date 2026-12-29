@@ -72,7 +72,7 @@ compact between them.
 | Requirement | Why |
 |---|---|
 | Python 3.12 or newer, `uv` | project runtime and tooling |
-| Node.js 18.20.3 or newer (22 recommended) and `npm` | integration, functional, and e2e suites spawn a real HAXcms |
+| Node.js 22.12 or newer (26, the latest LTS, recommended) and `npm` | integration, functional, and e2e suites spawn a real HAXcms |
 | `git` | HAXcms commits every save into the Site folder; also our own history |
 | Network access to `registry.npmjs.org` and PyPI | first-time dependency install |
 | Optional Chrome or Chromium (`PUPPETEER_EXECUTABLE_PATH`) | PDF exports; tests skip without it |

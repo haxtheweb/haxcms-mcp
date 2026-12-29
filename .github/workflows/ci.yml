@@ -110,13 +110,11 @@ jobs:
     name: Integration + functional against HAXcms PHP ${{ matrix.php-version }}
     runs-on: ubuntu-latest
     needs: lint-unit
-    # The PHP versions haxcms-php supports and tests (8.3 to 8.6). 8.6 reaches GA on 2026-11-19; until then a
-    # failure there shows on the run without failing the check (same rule as haxcms-php's tests.yml).
+    # The PHP versions haxcms-php supports and tests (8.3 to 8.6).
     strategy:
       fail-fast: false
       matrix:
         php-version: ["8.3", "8.4", "8.5", "8.6"]
-    continue-on-error: ${{ matrix.php-version == '8.6' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -178,7 +176,7 @@ jobs:
           python-version: "3.12"
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: "22"
+          node-version: "26"
       - name: Check out HAXcms (${{ env.HAXCMS_NODEJS_REF }})
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

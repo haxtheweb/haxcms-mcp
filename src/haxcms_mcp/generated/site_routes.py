@@ -808,56 +808,6 @@ def get_analytics_capabilities(site: str) -> Route:
     )
 
 
-def list_views(site: str) -> Route:
-    """GET /x/api/v1/views - List saved views/displays"""
-    return Route(
-        "listViews",
-        "GET",
-        f"/_sites/{q(site)}/x/api/v1/views",
-        "none",
-    )
-
-
-def get_view_by_id(site: str, view_id: str) -> Route:
-    """GET /x/api/v1/views/{viewId} - Get one view descriptor"""
-    return Route(
-        "getViewById",
-        "GET",
-        f"/_sites/{q(site)}/x/api/v1/views/{q(view_id)}",
-        "none",
-    )
-
-
-def get_view_results(site: str, view_id: str) -> Route:
-    """GET /x/api/v1/views/{viewId}/results - Resolve and return results for a view"""
-    return Route(
-        "getViewResults",
-        "GET",
-        f"/_sites/{q(site)}/x/api/v1/views/{q(view_id)}/results",
-        "none",
-    )
-
-
-def list_displays_alias(site: str) -> Route:
-    """GET /x/api/v1/displays - Alias for listing views"""
-    return Route(
-        "listDisplaysAlias",
-        "GET",
-        f"/_sites/{q(site)}/x/api/v1/displays",
-        "none",
-    )
-
-
-def get_display_results_alias(site: str, view_id: str) -> Route:
-    """GET /x/api/v1/displays/{viewId}/results - Alias for view results"""
-    return Route(
-        "getDisplayResultsAlias",
-        "GET",
-        f"/_sites/{q(site)}/x/api/v1/displays/{q(view_id)}/results",
-        "none",
-    )
-
-
 def get_block_usage(site: str, webcomponent_name: str) -> Route:
     """GET /x/api/v1/blocks/{webcomponentName}/usage - List pages where the block is used"""
     return Route(
@@ -1038,6 +988,36 @@ def get_site_plugin_package_file(site: str, plugin: str, file_path: str) -> Rout
     )
 
 
+def list_redirects(site: str) -> Route:
+    """GET /x/api/v1/redirects - List the site's old page addresses and where each leads"""
+    return Route(
+        "listRedirects",
+        "GET",
+        f"/_sites/{q(site)}/x/api/v1/redirects",
+        "bearer+site",
+    )
+
+
+def add_redirect(site: str) -> Route:
+    """POST /x/api/v1/redirects - Send an old address to a page or to another website"""
+    return Route(
+        "addRedirect",
+        "POST",
+        f"/_sites/{q(site)}/x/api/v1/redirects",
+        "bearer+site",
+    )
+
+
+def delete_redirects(site: str) -> Route:
+    """DELETE /x/api/v1/redirects - Delete one redirect, or every automatic one"""
+    return Route(
+        "deleteRedirects",
+        "DELETE",
+        f"/_sites/{q(site)}/x/api/v1/redirects",
+        "bearer+site",
+    )
+
+
 def list_trash(site: str) -> Route:
     """GET /x/api/v1/trash - List the pages deleted from this site that can still be restored"""
     return Route(
@@ -1212,11 +1192,6 @@ OPERATIONS: dict[str, tuple[str, str, str]] = {
     "listReports": ("GET", "/_sites/{site}/x/api/v1/reports", "bearer+site"),
     "getReportByName": ("GET", "/_sites/{site}/x/api/v1/reports/{report}", "bearer+site"),
     "getAnalyticsCapabilities": ("GET", "/_sites/{site}/x/api/v1/analytics", "none"),
-    "listViews": ("GET", "/_sites/{site}/x/api/v1/views", "none"),
-    "getViewById": ("GET", "/_sites/{site}/x/api/v1/views/{viewId}", "none"),
-    "getViewResults": ("GET", "/_sites/{site}/x/api/v1/views/{viewId}/results", "none"),
-    "listDisplaysAlias": ("GET", "/_sites/{site}/x/api/v1/displays", "none"),
-    "getDisplayResultsAlias": ("GET", "/_sites/{site}/x/api/v1/displays/{viewId}/results", "none"),
     "getBlockUsage": ("GET", "/_sites/{site}/x/api/v1/blocks/{webcomponentName}/usage", "none"),
     "listSitePlugins": ("GET", "/_sites/{site}/x/api/v1/plugins", "bearer+site"),
     "getSitePluginContributions": (
@@ -1275,6 +1250,9 @@ OPERATIONS: dict[str, tuple[str, str, str]] = {
         "/_sites/{site}/x/api/v1/plugins/{plugin}/unpacked/{filePath}",
         "none",
     ),
+    "listRedirects": ("GET", "/_sites/{site}/x/api/v1/redirects", "bearer+site"),
+    "addRedirect": ("POST", "/_sites/{site}/x/api/v1/redirects", "bearer+site"),
+    "deleteRedirects": ("DELETE", "/_sites/{site}/x/api/v1/redirects", "bearer+site"),
     "listTrash": ("GET", "/_sites/{site}/x/api/v1/trash", "bearer+site"),
     "emptyTrash": ("DELETE", "/_sites/{site}/x/api/v1/trash", "bearer+site"),
     "purgeTrashItem": ("DELETE", "/_sites/{site}/x/api/v1/trash/{trashId}", "bearer+site"),

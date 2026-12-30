@@ -106,6 +106,96 @@ def session_magic_link_consume() -> Route:
     )
 
 
+def session_assurance() -> Route:
+    """GET /system/api/v1/session/assurance"""
+    return Route(
+        "sessionAssurance",
+        "GET",
+        "/system/api/v1/session/assurance",
+        "bearer+user",
+    )
+
+
+def session_reauthenticate() -> Route:
+    """POST /system/api/v1/session/reauthenticate"""
+    return Route(
+        "sessionReauthenticate",
+        "POST",
+        "/system/api/v1/session/reauthenticate",
+        "bearer+user",
+    )
+
+
+def session_reauthenticate_options() -> Route:
+    """POST /system/api/v1/session/reauthenticate/options"""
+    return Route(
+        "sessionReauthenticateOptions",
+        "POST",
+        "/system/api/v1/session/reauthenticate/options",
+        "bearer+user",
+    )
+
+
+def user_password() -> Route:
+    """POST /system/api/v1/user/password - Change the signed-in account's password"""
+    return Route(
+        "userPassword",
+        "POST",
+        "/system/api/v1/user/password",
+        "bearer+user",
+    )
+
+
+def user_passkeys_list() -> Route:
+    """GET /system/api/v1/user/passkeys - List the signed-in account's passkeys"""
+    return Route(
+        "userPasskeysList",
+        "GET",
+        "/system/api/v1/user/passkeys",
+        "bearer+user",
+    )
+
+
+def user_passkeys_add() -> Route:
+    """POST /system/api/v1/user/passkeys - Keep a new passkey"""
+    return Route(
+        "userPasskeysAdd",
+        "POST",
+        "/system/api/v1/user/passkeys",
+        "bearer+user",
+    )
+
+
+def user_passkeys_options() -> Route:
+    """POST /system/api/v1/user/passkeys/options - Start adding a passkey"""
+    return Route(
+        "userPasskeysOptions",
+        "POST",
+        "/system/api/v1/user/passkeys/options",
+        "bearer+user",
+    )
+
+
+def user_passkeys_rename(passkey_id: str) -> Route:
+    """PATCH /system/api/v1/user/passkeys/{passkeyId} - Rename a passkey"""
+    return Route(
+        "userPasskeysRename",
+        "PATCH",
+        f"/system/api/v1/user/passkeys/{q(passkey_id)}",
+        "bearer+user",
+    )
+
+
+def user_passkeys_remove(passkey_id: str) -> Route:
+    """DELETE /system/api/v1/user/passkeys/{passkeyId} - Remove a passkey"""
+    return Route(
+        "userPasskeysRemove",
+        "DELETE",
+        f"/system/api/v1/user/passkeys/{q(passkey_id)}",
+        "bearer+user",
+    )
+
+
 def session_refresh_get() -> Route:
     """GET /system/api/v1/session/refresh - Refresh dashboard access token"""
     return Route(
@@ -1338,6 +1428,19 @@ OPERATIONS: dict[str, tuple[str, str, str]] = {
     "sessionLogout": ("POST", "/system/api/v1/session/logout", "none"),
     "sessionMagicLinkConfirm": ("GET", "/system/api/v1/session/magic-link", "none"),
     "sessionMagicLinkConsume": ("POST", "/system/api/v1/session/magic-link", "none"),
+    "sessionAssurance": ("GET", "/system/api/v1/session/assurance", "bearer+user"),
+    "sessionReauthenticate": ("POST", "/system/api/v1/session/reauthenticate", "bearer+user"),
+    "sessionReauthenticateOptions": (
+        "POST",
+        "/system/api/v1/session/reauthenticate/options",
+        "bearer+user",
+    ),
+    "userPassword": ("POST", "/system/api/v1/user/password", "bearer+user"),
+    "userPasskeysList": ("GET", "/system/api/v1/user/passkeys", "bearer+user"),
+    "userPasskeysAdd": ("POST", "/system/api/v1/user/passkeys", "bearer+user"),
+    "userPasskeysOptions": ("POST", "/system/api/v1/user/passkeys/options", "bearer+user"),
+    "userPasskeysRename": ("PATCH", "/system/api/v1/user/passkeys/{passkeyId}", "bearer+user"),
+    "userPasskeysRemove": ("DELETE", "/system/api/v1/user/passkeys/{passkeyId}", "bearer+user"),
     "sessionRefreshGet": ("GET", "/system/api/v1/session/refresh", "none"),
     "sessionRefreshPost": ("POST", "/system/api/v1/session/refresh", "none"),
     "sessionUserGet": ("GET", "/system/api/v1/session/user", "bearer+user"),

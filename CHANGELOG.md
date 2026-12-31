@@ -18,6 +18,14 @@ hand-written from `git log` for the initial release (PLAN T9.6).
   A plugin that is off offers nothing. Events are the first to use it
   (https://github.com/haxtheweb/issues/issues/3524).
 
+### Fixed
+
+- The instance's MCP policy stays in force while the instance does not answer: an outage no
+  longer lifts `mcp.enabled: false` or `mcp.readOnly: true`.
+- The failed sign-in limit counts only requests that carried a refused bearer token, and
+  `AUTH_FAILURES_PER_MINUTE` defaults to `0` with an `https` `PUBLIC_URL`, where a reverse proxy
+  gives every caller the same address. Limit refused sign-ins at the proxy there.
+
 ### Changed
 
 - Vendored HAXcms specs re-synced to haxcms-nodejs main (d3af6484a): client routes added: getMailSettings, removeMailSettings, saveMailSettings, sessionMagicLinkRequest, testMailSettings, userEmail, userEmailRemove, userEmailSet, userEmailVerify. Opened by the nightly upstream-drift job.

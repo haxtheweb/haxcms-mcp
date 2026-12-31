@@ -11,7 +11,8 @@ discovery route, `GET /system/api/v1` -> `data.mcp`. This server obeys it:
 
 An instance that does not publish the field yet (HAXcms before this change) is treated
 as "no policy": the local settings decide, and a warning says so. An unreachable instance
-is not a verdict either: the policy is fetched again on the next call.
+is not a verdict either: the last policy it did publish stays in force, and it is asked
+again on the next call.
 
 This is cooperative enforcement by a well-behaved client, not a security boundary: HAXcms
 itself enforces MCP tokens once the OAuth work (Phase 1) lands.
@@ -95,7 +96,11 @@ async def fetch_policy(client: HaxcmsClient) -> InstancePolicy:
 
 
 class PolicyChecker:
-    """Fetches the policy at most once per POLICY_TTL_S (unavailable: every call)."""
+    """Fetches the policy at most once per POLICY_TTL_S (unavailable: every call).
+
+    Security: an instance that stops answering has not withdrawn its policy. Its last answer
+    stays in force until it gives another, so an outage never lifts "off" or "read-only".
+    """
 
     def __init__(self, client: HaxcmsClient, *, clock: Any = time.monotonic) -> None:
         self._client = client
@@ -110,6 +115,13 @@ class PolicyChecker:
             if fresh and self._policy is not None and self._policy.state != "unavailable":
                 return self._policy
             policy = await fetch_policy(self._client)
+            if (
+                policy.state == "unavailable"
+                and self._policy is not None
+                and self._policy.state != "unavailable"
+            ):
+                # _fetched_at stays as it was, so the next call asks again
+                return self._policy
             if policy != self._policy:
                 _log_change(policy)
             self._policy = policy

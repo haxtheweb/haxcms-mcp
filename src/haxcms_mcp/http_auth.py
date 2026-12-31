@@ -182,11 +182,14 @@ class PrincipalMiddleware(Middleware):
 
 
 class AuthFailureLimiter:
-    """ASGI middleware: after `limit` 401 answers to one client address within `window_s`,
-    answer 429 (with Retry-After) without touching the auth layer or HAXcms.
+    """ASGI middleware: after `limit` refused bearers from one client address within
+    `window_s`, answer 429 (with Retry-After) without touching the auth layer or HAXcms.
+
+    Only a 401 to a request that carried a bearer counts. A request without one is the normal
+    first step of an MCP sign-in, and answering it asks HAXcms nothing.
 
     The address is the TCP peer. Behind a reverse proxy every caller shares the proxy's
-    address, so rate-limit failed auth at the proxy instead and set the limit to 0 here.
+    address, so rate-limit failed auth at the proxy (`Settings.auth_failure_limit`).
     """
 
     def __init__(
@@ -241,8 +244,17 @@ class AuthFailureLimiter:
             await send({"type": "http.response.body", "body": body})
             return
 
+        presented = any(
+            name.lower() == b"authorization" and value.strip().lower().startswith(b"bearer ")
+            for name, value in scope.get("headers") or []
+        )
+
         async def tracking_send(message: Message) -> None:
-            if message["type"] == "http.response.start" and message.get("status") == 401:
+            if (
+                presented
+                and message["type"] == "http.response.start"
+                and message.get("status") == 401
+            ):
                 self._recent(client, self._clock()).append(self._clock())
             await send(message)
 
@@ -251,8 +263,8 @@ class AuthFailureLimiter:
 
 def transport_middleware(settings: Settings) -> list[Any]:
     """Starlette middleware for the HTTP transport (empty unless per-caller auth is on)."""
-    if not settings.per_caller_auth or settings.auth_failures_per_minute <= 0:
+    if not settings.per_caller_auth or settings.auth_failure_limit <= 0:
         return []
     from starlette.middleware import Middleware as StarletteMiddleware
 
-    return [StarletteMiddleware(AuthFailureLimiter, limit=settings.auth_failures_per_minute)]
+    return [StarletteMiddleware(AuthFailureLimiter, limit=settings.auth_failure_limit)]

@@ -826,6 +826,26 @@ def test_mail_settings() -> Route:
     )
 
 
+def get_schedules() -> Route:
+    """GET /system/api/v1/configuration/schedules - List the scheduled jobs"""
+    return Route(
+        "getSchedules",
+        "GET",
+        "/system/api/v1/configuration/schedules",
+        "bearer+user",
+    )
+
+
+def run_schedule() -> Route:
+    """POST /system/api/v1/configuration/schedules/run - Run a scheduled job now"""
+    return Route(
+        "runSchedule",
+        "POST",
+        "/system/api/v1/configuration/schedules/run",
+        "bearer+user",
+    )
+
+
 def schema_file_operation() -> Route:
     """POST /system/api/v1/configuration/schema-files/operations"""
     return Route(
@@ -1630,6 +1650,8 @@ OPERATIONS: dict[str, tuple[str, str, str]] = {
     "saveMailSettings": ("PATCH", "/system/api/v1/configuration/mail", "bearer+user"),
     "removeMailSettings": ("DELETE", "/system/api/v1/configuration/mail", "bearer+user"),
     "testMailSettings": ("POST", "/system/api/v1/configuration/mail/test", "bearer+user"),
+    "getSchedules": ("GET", "/system/api/v1/configuration/schedules", "bearer+user"),
+    "runSchedule": ("POST", "/system/api/v1/configuration/schedules/run", "bearer+user"),
     "schemaFileOperation": (
         "POST",
         "/system/api/v1/configuration/schema-files/operations",

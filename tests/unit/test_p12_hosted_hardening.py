@@ -120,7 +120,9 @@ async def test_verification_never_draws_from_the_tool_budget() -> None:
 # --- failed-auth limiter ------------------------------------------------------------------
 
 
-async def _call(app: Any, client_ip: str = "203.0.113.9") -> tuple[int, dict[bytes, bytes]]:
+async def _call(
+    app: Any, client_ip: str = "203.0.113.9", bearer: str | None = "refused"
+) -> tuple[int, dict[bytes, bytes]]:
     sent: list[dict[str, Any]] = []
 
     async def receive() -> dict[str, Any]:
@@ -129,7 +131,13 @@ async def _call(app: Any, client_ip: str = "203.0.113.9") -> tuple[int, dict[byt
     async def send(message: dict[str, Any]) -> None:
         sent.append(message)
 
-    scope = {"type": "http", "method": "POST", "path": "/mcp", "client": (client_ip, 5555)}
+    scope = {
+        "type": "http",
+        "method": "POST",
+        "path": "/mcp",
+        "client": (client_ip, 5555),
+        "headers": [(b"authorization", b"Bearer " + bearer.encode())] if bearer else [],
+    }
     await app(scope, receive, send)
     start = next(m for m in sent if m["type"] == "http.response.start")
     return start["status"], dict(start.get("headers") or [])
@@ -165,6 +173,25 @@ async def test_limiter_blocks_a_client_after_repeated_401s() -> None:
 async def test_limiter_ignores_successful_requests() -> None:
     limiter = AuthFailureLimiter(_inner(200), limit=2, clock=FakeClock())
     assert [(await _call(limiter))[0] for _ in range(5)] == [200] * 5
+
+
+async def test_limiter_does_not_count_requests_without_a_bearer() -> None:
+    """The first request of an MCP sign-in has no token, and its 401 starts the sign-in."""
+    limiter = AuthFailureLimiter(_inner(401), limit=2, clock=FakeClock())
+    assert [(await _call(limiter, bearer=None))[0] for _ in range(6)] == [401] * 6
+    # refused bearers from the same address still count, from zero
+    assert [(await _call(limiter))[0] for _ in range(3)] == [401, 401, 429]
+
+
+def test_limiter_is_off_behind_a_proxy_unless_it_is_set() -> None:
+    public = "https://mcp.example.org"
+    assert Settings(base_url=BASE).auth_failure_limit == 20
+    assert Settings(base_url=BASE, public_url="http://127.0.0.1:8765").auth_failure_limit == 20
+    assert Settings(base_url=BASE, public_url=public).auth_failure_limit == 0
+    assert (
+        Settings(base_url=BASE, public_url=public, auth_failures_per_minute=5).auth_failure_limit
+        == 5
+    )
 
 
 def test_limiter_only_installed_for_per_caller_mode() -> None:

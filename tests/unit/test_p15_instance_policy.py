@@ -95,6 +95,44 @@ async def test_checker_caches_a_verdict_but_retries_an_outage() -> None:
             assert (await checker.current()).disabled is True  # config change picked up
 
 
+@pytest.mark.parametrize(
+    "outage",
+    [httpx.ConnectError("down"), httpx.Response(503), httpx.Response(200, text="not json")],
+)
+async def test_an_outage_keeps_the_last_published_policy(outage: Any) -> None:
+    clock = Clock()
+    async with HaxcmsClient(Settings(base_url=BASE)) as client:
+        checker = PolicyChecker(client, clock=clock)
+        with respx.mock(base_url=BASE) as router:
+            route = router.get(DISCOVERY)
+            route.side_effect = [
+                discovery({"enabled": True, "readOnly": True}),
+                outage,
+                outage,
+                discovery({"enabled": True, "readOnly": False}),
+            ]
+            assert (await checker.current()).forces_read_only is True
+            clock.now += POLICY_TTL_S + 1
+            assert (await checker.current()).forces_read_only is True
+            assert (await checker.current()).forces_read_only is True  # asked again each call
+            assert (await checker.current()).forces_read_only is False  # a real answer replaces it
+            assert route.call_count == 4
+
+
+async def test_an_outage_does_not_turn_a_disabled_instance_on() -> None:
+    clock = Clock()
+    async with HaxcmsClient(Settings(base_url=BASE)) as client:
+        checker = PolicyChecker(client, clock=clock)
+        with respx.mock(base_url=BASE) as router:
+            router.get(DISCOVERY).side_effect = [
+                discovery({"enabled": False}),
+                httpx.ConnectError("down"),
+            ]
+            assert (await checker.current()).disabled is True
+            clock.now += POLICY_TTL_S + 1
+            assert (await checker.current()).disabled is True
+
+
 async def test_policy_probe_never_retries() -> None:
     async with HaxcmsClient(Settings(base_url=BASE)) as client:
         with respx.mock(base_url=BASE) as router:

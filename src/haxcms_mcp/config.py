@@ -124,8 +124,8 @@ class Settings(BaseSettings):
     http_allowed_hosts: Annotated[list[str], NoDecode] = Field(default_factory=list)
     http_allowed_origins: Annotated[list[str], NoDecode] = Field(default_factory=list)
     # Per client address: after this many refused bearer tokens in a minute, answer 429
-    # without asking HAXcms (0 disables; use the reverse proxy's limit when behind one).
-    auth_failures_per_minute: int = 20
+    # without asking HAXcms (0 disables). Unset: see `auth_failure_limit`.
+    auth_failures_per_minute: int | None = None
     # Per-caller mode: results expire, are capped per user, and are fetched via signed links.
     output_ttl_s: int = 3600
     output_caller_quota_mb: int = 200
@@ -222,6 +222,18 @@ class Settings(BaseSettings):
             "allowed_hosts": hosts,
             "allowed_origins": origins,
         }
+
+    @property
+    def auth_failure_limit(self) -> int:
+        """Refused bearers per minute and address before a 429; 0 is no limit.
+
+        Security: an https PUBLIC_URL means a reverse proxy holds TLS, and every caller then
+        arrives from the proxy's address. One shared count would let any one of them lock out
+        everybody, so the limit is off there unless it is set.
+        """
+        if self.auth_failures_per_minute is not None:
+            return self.auth_failures_per_minute
+        return 0 if (self.public_url or "").lower().startswith("https://") else 20
 
     @property
     def ssrf_guard_enabled(self) -> bool:

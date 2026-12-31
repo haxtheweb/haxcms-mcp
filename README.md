@@ -89,7 +89,7 @@ and that folder must not be able to reconfigure it. To keep settings in a file, 
 | `ALLOW_PRIVATE_URL_SOURCES` | off over HTTP | Allow URL sources that resolve to loopback/private/link-local addresses |
 | `ALLOW_LOCAL_SOURCES` | off over HTTP | Allow local-path sources (read from the server's disk) |
 | `HTTP_ALLOWED_HOSTS`, `HTTP_ALLOWED_ORIGINS` | none | Extra `Host` names / browser origins the HTTP transport answers (comma-separated). Loopback, the bind address and the `PUBLIC_URL` host are always allowed; anything else gets `421`/`403` (DNS-rebinding protection) |
-| `AUTH_FAILURES_PER_MINUTE` | `20` | Per client address: after this many refused bearer tokens in a minute, answer `429` without asking HAXcms (`0` disables; use the proxy's limit behind a reverse proxy) |
+| `AUTH_FAILURES_PER_MINUTE` | `20`, or `0` with an `https` `PUBLIC_URL` | Per client address: after this many refused bearer tokens in a minute, answer `429` without asking HAXcms (`0` disables). An `https` `PUBLIC_URL` means a reverse proxy, where every caller shares one address: limit refused sign-ins at the proxy |
 | `RATE_LIMIT_TOTAL_RPS` | `16` | Per-caller HTTP mode: `RATE_LIMIT_RPS`/`BURST` apply to each user, and this caps all users together |
 | `DOWNLOAD_MAX_MB` | `500` | Largest site zip / export read from HAXcms (streamed; bigger is refused, compressed bodies are counted decoded) |
 | `URL_SOURCES_PROXY` | none | Send URL sources through this egress proxy (`http://host:port`). The proxy then does DNS and must block internal addresses itself; only IP-literal URLs are still checked here |
@@ -269,7 +269,8 @@ this server obeys it:
 
 `get_server_info` reports what the instance allows under `instance_mcp_policy`. A HAXcms that
 predates this setting publishes nothing; the local settings apply, with a warning. The policy
-is re-read every minute, so a config change takes effect without restarting this server.
+is re-read every minute, so a config change takes effect without restarting this server. While
+the instance does not answer, the last policy it published stays in force.
 
 Every request also carries `X-HAX-Actor: agent`, so HAXcms records the agent as the author of
 the commits it makes.

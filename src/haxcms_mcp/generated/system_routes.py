@@ -106,6 +106,16 @@ def session_magic_link_consume() -> Route:
     )
 
 
+def session_magic_link_request() -> Route:
+    """POST /system/api/v1/session/magic-link/request - Email a one-time sign-in link"""
+    return Route(
+        "sessionMagicLinkRequest",
+        "POST",
+        "/system/api/v1/session/magic-link/request",
+        "none",
+    )
+
+
 def session_assurance() -> Route:
     """GET /system/api/v1/session/assurance"""
     return Route(
@@ -192,6 +202,46 @@ def user_passkeys_remove(passkey_id: str) -> Route:
         "userPasskeysRemove",
         "DELETE",
         f"/system/api/v1/user/passkeys/{q(passkey_id)}",
+        "bearer+user",
+    )
+
+
+def user_email() -> Route:
+    """GET /system/api/v1/user/email - The signed-in account's email address"""
+    return Route(
+        "userEmail",
+        "GET",
+        "/system/api/v1/user/email",
+        "bearer+user",
+    )
+
+
+def user_email_set() -> Route:
+    """POST /system/api/v1/user/email - Send a code to a new email address"""
+    return Route(
+        "userEmailSet",
+        "POST",
+        "/system/api/v1/user/email",
+        "bearer+user",
+    )
+
+
+def user_email_remove() -> Route:
+    """DELETE /system/api/v1/user/email - Remove the account's email address"""
+    return Route(
+        "userEmailRemove",
+        "DELETE",
+        "/system/api/v1/user/email",
+        "bearer+user",
+    )
+
+
+def user_email_verify() -> Route:
+    """POST /system/api/v1/user/email/verify - Confirm an email address with its code"""
+    return Route(
+        "userEmailVerify",
+        "POST",
+        "/system/api/v1/user/email/verify",
         "bearer+user",
     )
 
@@ -732,6 +782,46 @@ def save_performance_settings_patch() -> Route:
         "savePerformanceSettingsPatch",
         "PATCH",
         "/system/api/v1/configuration/performance",
+        "bearer+user",
+    )
+
+
+def get_mail_settings() -> Route:
+    """GET /system/api/v1/configuration/mail - Return the mail server settings"""
+    return Route(
+        "getMailSettings",
+        "GET",
+        "/system/api/v1/configuration/mail",
+        "bearer+user",
+    )
+
+
+def save_mail_settings() -> Route:
+    """PATCH /system/api/v1/configuration/mail - Set the mail server"""
+    return Route(
+        "saveMailSettings",
+        "PATCH",
+        "/system/api/v1/configuration/mail",
+        "bearer+user",
+    )
+
+
+def remove_mail_settings() -> Route:
+    """DELETE /system/api/v1/configuration/mail - Stop sending mail and forget the server"""
+    return Route(
+        "removeMailSettings",
+        "DELETE",
+        "/system/api/v1/configuration/mail",
+        "bearer+user",
+    )
+
+
+def test_mail_settings() -> Route:
+    """POST /system/api/v1/configuration/mail/test - Send a test message"""
+    return Route(
+        "testMailSettings",
+        "POST",
+        "/system/api/v1/configuration/mail/test",
         "bearer+user",
     )
 
@@ -1428,6 +1518,7 @@ OPERATIONS: dict[str, tuple[str, str, str]] = {
     "sessionLogout": ("POST", "/system/api/v1/session/logout", "none"),
     "sessionMagicLinkConfirm": ("GET", "/system/api/v1/session/magic-link", "none"),
     "sessionMagicLinkConsume": ("POST", "/system/api/v1/session/magic-link", "none"),
+    "sessionMagicLinkRequest": ("POST", "/system/api/v1/session/magic-link/request", "none"),
     "sessionAssurance": ("GET", "/system/api/v1/session/assurance", "bearer+user"),
     "sessionReauthenticate": ("POST", "/system/api/v1/session/reauthenticate", "bearer+user"),
     "sessionReauthenticateOptions": (
@@ -1441,6 +1532,10 @@ OPERATIONS: dict[str, tuple[str, str, str]] = {
     "userPasskeysOptions": ("POST", "/system/api/v1/user/passkeys/options", "bearer+user"),
     "userPasskeysRename": ("PATCH", "/system/api/v1/user/passkeys/{passkeyId}", "bearer+user"),
     "userPasskeysRemove": ("DELETE", "/system/api/v1/user/passkeys/{passkeyId}", "bearer+user"),
+    "userEmail": ("GET", "/system/api/v1/user/email", "bearer+user"),
+    "userEmailSet": ("POST", "/system/api/v1/user/email", "bearer+user"),
+    "userEmailRemove": ("DELETE", "/system/api/v1/user/email", "bearer+user"),
+    "userEmailVerify": ("POST", "/system/api/v1/user/email/verify", "bearer+user"),
     "sessionRefreshGet": ("GET", "/system/api/v1/session/refresh", "none"),
     "sessionRefreshPost": ("POST", "/system/api/v1/session/refresh", "none"),
     "sessionUserGet": ("GET", "/system/api/v1/session/user", "bearer+user"),
@@ -1531,6 +1626,10 @@ OPERATIONS: dict[str, tuple[str, str, str]] = {
         "/system/api/v1/configuration/performance",
         "bearer+user",
     ),
+    "getMailSettings": ("GET", "/system/api/v1/configuration/mail", "bearer+user"),
+    "saveMailSettings": ("PATCH", "/system/api/v1/configuration/mail", "bearer+user"),
+    "removeMailSettings": ("DELETE", "/system/api/v1/configuration/mail", "bearer+user"),
+    "testMailSettings": ("POST", "/system/api/v1/configuration/mail/test", "bearer+user"),
     "schemaFileOperation": (
         "POST",
         "/system/api/v1/configuration/schema-files/operations",

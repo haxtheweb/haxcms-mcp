@@ -720,7 +720,8 @@ paths:
       summary: The signed-in account's email address
       description: >
         `email` is the confirmed address, `pending` one still waiting for its
-        code. `mailReady` says whether HAXcms can send mail at all.
+        code, and `suggested` the one given while installing, until an address
+        is confirmed. Nothing is sent to a suggested address. `mailReady` says whether HAXcms can send mail at all.
       security:
         - bearerAuth: []
           userTokenHeader: []
@@ -787,7 +788,7 @@ paths:
         "429":
           description: Too many messages were sent to this address or from this install
         "502":
-          description: The mail server could not be reached or refused the message
+          description: The mail server could not be reached or refused the message, or the plugin that sends could not
     delete:
       tags:
         - session
@@ -1065,6 +1066,8 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "403":
           $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
   /system/api/v1/sites/{siteName}:
     parameters:
       - $ref: "#/components/parameters/SiteName"
@@ -1134,6 +1137,8 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "403":
           $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
   /system/api/v1/sites/{siteName}/archive:
     parameters:
       - $ref: "#/components/parameters/SiteName"
@@ -2614,7 +2619,7 @@ paths:
         "429":
           description: Too many messages were sent to this address or from this install
         "502":
-          description: The mail server could not be reached or refused the message
+          description: The mail server could not be reached or refused the message, or the plugin that sends could not
   /system/api/v1/configuration/schedules:
     get:
       tags:
@@ -5639,6 +5644,13 @@ components:
           type: string
           format: uri
           description: Where this HAXcms answers; every link in a message starts with it
+        transport:
+          type: string
+          maxLength: 100
+          description: >
+            The id of the plugin that sends instead of the mail server, one of
+            `transports`, or empty. With one, what is saved about the mail
+            server stays as it is
         password:
           type: string
           format: password
@@ -5679,6 +5691,19 @@ components:
               type: string
               format: uri
               description: Where this HAXcms answers; every link in a message starts with it
+            transport:
+              type: string
+              description: The id of the plugin that sends instead of the mail server, or empty
+            transports:
+              type: array
+              description: The plugins that are on and can send
+              items:
+                type: object
+                properties:
+                  id:
+                    type: string
+                  title:
+                    type: string
             hasPassword:
               type: boolean
             ready:

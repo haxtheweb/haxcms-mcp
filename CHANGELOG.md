@@ -28,6 +28,7 @@ hand-written from `git log` for the initial release (PLAN T9.6).
 
 ### Changed
 
+- Vendored HAXcms specs re-synced to haxcms-nodejs main (f6e76b7a4). Opened by the nightly upstream-drift job.
 - Vendored HAXcms specs re-synced to haxcms-nodejs main (1b9b927d5). Opened by the nightly upstream-drift job.
 - Vendored HAXcms specs re-synced to haxcms-nodejs main (88196f95c): client routes added: getSchedules, runSchedule.
 - Vendored HAXcms specs re-synced to haxcms-nodejs main (d3af6484a): client routes added: getMailSettings, removeMailSettings, saveMailSettings, sessionMagicLinkRequest, testMailSettings, userEmail, userEmailRemove, userEmailSet, userEmailVerify. Opened by the nightly upstream-drift job.
